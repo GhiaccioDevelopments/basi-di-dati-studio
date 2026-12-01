@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verifica e applica — Basi di dati</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/print.css">
+</head>
+<body>
+<div class="foglio">
+  <p class="meta no-print"><a href="../index.html">‹ Indice</a></p>
+  <div>
+    <p class="meta">INFORMATICA · LE BASI DI DATI · VERIFICA E APPLICA</p>
+    <h1>Le domande del libro, con una traccia di risposta</h1>
+  </div>
+  <p>Prima rispondi con parole tue, a voce o sul quaderno. Solo dopo apri la traccia e confronta. Se la tua risposta dice la stessa cosa con altre parole, va benissimo: non serve ripetere quella del libro.</p>
+
+  <h2>Lezione 1 · I dati in azienda</h2>
+  <details><summary>1. Dai una definizione di ICT.</summary>
+    <p>ICT significa Information and Communication Technology: le tecnologie informatiche e di comunicazione che servono a raccogliere, elaborare e far circolare le informazioni. In azienda facilitano la comunicazione tra i ruoli e coordinano i processi. Si raggruppano per livello della piramide: EDP per l'operativo, MIS (con ERP e data warehouse) per il tattico, EIS e DSS per lo strategico.</p></details>
+  <details><summary>2. Fai un esempio in cui le informazioni vengono gestite con il sistema pull.</summary>
+    <p>Il registro elettronico: voti e circolari vengono pubblicati in un posto fisso e lo studente li consulta quando vuole. Nella pizzeria: il listino aggiornato messo sul sito interno, che ogni responsabile apre quando gli serve.</p></details>
+  <details><summary>3. Dai una definizione di dato e informazione.</summary>
+    <p>Il dato è un fatto grezzo, raccolto osservando o misurando (1,50 · pane · 25/09/2026). L'informazione è un insieme di dati interpretati, messi in contesto e collegati, che permette di prendere decisioni («il 25 settembre hai speso 1,50 € per il pane»).</p></details>
+  <details><summary>4. Cerca su Internet i dati sui turisti della tua regione negli ultimi anni e fai delle considerazioni.</summary>
+    <ul>
+      <li>Dove cercare: ISTAT (movimento turistico, arrivi e presenze) e l'ufficio statistico o l'assessorato al turismo della regione.</li>
+      <li>Raccogli i dati: arrivi per anno, italiani e stranieri.</li>
+      <li>Trasformali in informazione: confronta gli anni e cerca altri dati che spieghino le variazioni (per esempio pandemia, grandi eventi, nuovi voli, prezzi).</li>
+      <li>È lo stesso ragionamento del libro: i dati da soli non bastano, l'informazione nasce dal confronto.</li>
+    </ul></details>
+
+  <h2>Lezione 2 · Memorizzare i dati</h2>
+  <details><summary>1. Che differenza c'è tra file binario e file strutturato?</summary>
+    <p>Il file binario è una sequenza di byte senza struttura, che può rappresentare qualunque cosa (una foto, un programma). Il file strutturato è un insieme di record, tutti con gli stessi campi, organizzati secondo una precisa logica (come la rubrica).</p></details>
+  <details><summary>2. Che cosa si intende per record logico? E per record fisico?</summary>
+    <p>Il record logico è il modo in cui il programmatore vede diviso il file: per esempio un contatto della rubrica. È lungo quanto la somma dei suoi campi e lo decide chi scrive il programma. Il record fisico (o blocco) è la quantità di byte, di lunghezza fissa, che viene davvero trasferita tra memoria di massa e memoria centrale in una sola operazione di I/O. Dipende dall'hardware e di solito contiene più record logici. Analogia: l'uovo e la confezione da tre.</p></details>
+  <details><summary>3. Quale potrebbe essere la chiave per gestire un file ad accesso diretto con i dati dei dipendenti?</summary>
+    <p>Un campo con un valore diverso per ogni dipendente: la matricola aziendale oppure il codice fiscale. Non il cognome o la data di assunzione, perché possono ripetersi.</p></details>
+  <details><summary>4. Che cosa significa accesso sequenziale? Fai un'analogia con un'attività quotidiana.</summary>
+    <p>I record sono uno dopo l'altro e per arrivare a quello che cerchi devi passare da tutti quelli che lo precedono. Un record nuovo si può aggiungere solo in fondo. Analogia: una cassetta audio da riavvolgere, oppure una fila in cui per arrivare all'ultimo passi davanti a tutti.</p></details>
+
+  <h2>Lezione 3 · Database e DBMS</h2>
+  <details><summary>1. Individua un insieme di dati in cui possono essere presenti delle ridondanze.</summary>
+    <p>Una scuola con archivi separati per segreteria, biblioteca e mensa: nome, indirizzo e telefono dello studente sono scritti tre volte. Oppure un archivio di ordini che salva anche il totale, che si può calcolare dalle singole righe.</p></details>
+  <details><summary>2. Che differenza c'è tra database e DBMS?</summary>
+    <p>Il database è la collezione dei dati strutturati. Il DBMS è il software che la gestisce: memorizza, organizza, inserisce, cancella, cerca e controlla coerenza e permessi. Il DBMS sta tra i programmi applicativi e i file dove sono memorizzati i dati.</p></details>
+  <details><summary>3. Perché a volte una ridondanza può essere utile? Fai un esempio.</summary>
+    <p>Perché rende più veloci richieste fatte molto spesso. Salvare il numero di studenti di una classe è ridondante (basta contare i nomi), ma se viene chiesto continuamente conviene averlo pronto. Il prezzo è più memoria occupata e più lavoro per tenerlo aggiornato.</p></details>
+  <details><summary>4. Quando si verifica un'inconsistenza? (a, b, c, d)</summary>
+    <p>Risposta <strong>b</strong>: quando un'unica informazione è rappresentata da due dati che hanno valori diversi. Esempio: l'indirizzo di un cliente in due file, aggiornato in uno solo.</p></details>
+  <details><summary>5. Quando un'operazione di inserimento viola l'integrità dei dati?</summary>
+    <p>Quando rende il database incoerente. Esempio del libro: inserire un'opera di un autore che non è registrato nell'archivio degli autori. Il DBMS deve impedirlo, come deve impedire di cancellare un autore che ha ancora opere.</p></details>
+  <details><summary>6. Che cosa si intende per privatezza di una base di dati? Fai un esempio.</summary>
+    <p>Ogni utente può vedere e modificare solo i dati per cui è autorizzato. Esempio: nel database di un ospedale il medico vede le diagnosi dei suoi pazienti, l'impiegato dell'accettazione solo nome e indirizzo, e un estraneo non vede niente.</p></details>
+
+  <h2>Controllo finale</h2>
+  <ul class="check">
+    <li>So spiegare la differenza tra dato e informazione con un esempio mio.</li>
+    <li>So dire chi prende decisioni strategiche, tattiche e operative e che informazioni gli servono.</li>
+    <li>So distinguere sistema informativo e sistema informatico.</li>
+    <li>So abbinare EDP, MIS, EIS, DSS, ERP e data warehouse al livello giusto.</li>
+    <li>So spiegare il buffer con l'esempio del frigo.</li>
+    <li>So spiegare ridondanza, inconsistenza e integrità con un esempio.</li>
+    <li>So disegnare uno schema E/R con entità, attributi e un'associazione 1:N.</li>
+  </ul>
+  <p class="meta">Le tracce di risposta sono proposte per lo studio, non sono prese dal libro.</p>
+</div>
+</body>
+</html>

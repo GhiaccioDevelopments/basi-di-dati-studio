@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modulo 3 — Memorizzare i dati: i file</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="../assets/deck.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const { Box, Chip, Grid, Card, Btn, Table, Quiz } = UI;
+
+/* Rubrica: record e campi. */
+const CAMPI = ["cognome", "nome", "indirizzo", "telefono", "email"];
+const RUB = [
+  ["Rossi", "Mario", "via Roma 10, Torino", "011-3234242", "mario.rossi@gmail.com"],
+  ["Verdi", "Giorgio", "via XX Settembre 12, Roma", "06-323232", "giorgio.verdi@gmail.com"],
+  ["Bianchi", "Luca", "via Dante 3, Napoli", "081-554433", "luca.bianchi@gmail.com"],
+];
+function Rubrica() {
+  const [riga, setRiga] = useState(0);
+  const [col, setCol] = useState(null);
+  return (
+    <Grid cols={2}>
+      <div className="scrollx">
+        <table className="tab">
+          <thead><tr>{CAMPI.map((c, j) => <th key={j} className={col === j ? "col-on" : ""} style={{ cursor: "pointer" }} onClick={() => { setCol(j); setRiga(null); }}>{c}</th>)}</tr></thead>
+          <tbody>{RUB.map((r, i) => (
+            <tr key={i} className={"click" + (riga === i ? " rig-on" : "")} onClick={() => { setRiga(i); setCol(null); }}>
+              {r.map((v, j) => <td key={j} className={col === j ? "col-on" : ""}>{v}</td>)}
+            </tr>))}
+          </tbody>
+        </table>
+      </div>
+      <div className="stack">
+        {riga !== null && <Box type="success" title={"Un record (riga " + (riga + 1) + ")"}>Tutte le informazioni su <b>una</b> persona: {RUB[riga][1]} {RUB[riga][0]}. Ogni riga è un record.</Box>}
+        {col !== null && <Box type="info" title={"Un campo: " + CAMPI[col]}>Una caratteristica, la stessa per tutti i record. Ogni colonna è un campo.</Box>}
+        <p className="small muted">Tocca una riga oppure il titolo di una colonna. La struttura è fissa: ogni record ha gli stessi 5 campi.</p>
+      </div>
+    </Grid>
+  );
+}
+
+/* Simulatore buffer: lettura. Un blocco fisico = 3 record logici. */
+const BLOCCHI = [["R1", "R2", "R3"], ["R4", "R5", "R6"], ["R7", "R8", "R9"]];
+function BufferRead() {
+  const [buf, setBuf] = useState([]);
+  const [work, setWork] = useState(null);
+  const [io, setIo] = useState(0);
+  const [msg, setMsg] = useState("Scegli quale record logico vuole leggere il programma.");
+  const leggi = r => {
+    if (buf.includes(r)) setMsg("read " + r + ": c'è già nel buffer. Niente disco: lo copio dal buffer all'area di lavoro.");
+    else {
+      const b = BLOCCHI.find(x => x.includes(r));
+      setBuf(b); setIo(io + 1);
+      setMsg("read " + r + ": non è nel buffer. Vado sul disco e porto l'intero record fisico (" + b.join(", ") + ") nel buffer, poi " + r + " va nell'area di lavoro.");
+    }
+    setWork(r);
+  };
+  return (
+    <div className="stack">
+      <Grid cols={2}>
+        <div className="memo lento"><span className="et">Memoria di massa (disco) · lenta</span>
+          <div className="celle">{BLOCCHI.map((b, i) => <React.Fragment key={i}>{b.map(r => <span key={r} className={"cella blk" + (buf.includes(r) ? " vista" : "")}>{r}</span>)}<span style={{ width: ".6em" }} /></React.Fragment>)}</div>
+          <span className="xs muted">I bordi azzurri raggruppano un record fisico (blocco) da 3 record logici.</span>
+        </div>
+        <div className="memo veloce"><span className="et">Memoria centrale (RAM) · veloce</span>
+          <span className="xs muted">Buffer</span>
+          <div className="celle">{buf.length ? buf.map(r => <span key={r} className={"cella" + (r === work ? " on" : " vista")}>{r}</span>) : <span className="cella vuota">vuoto</span>}</div>
+          <span className="xs muted">Area di lavoro del programma</span>
+          <div className="celle">{work ? <span className="cella on">{work}</span> : <span className="cella vuota">vuota</span>}</div>
+        </div>
+      </Grid>
+      <div className="row">{BLOCCHI.flat().map(r => <Btn key={r} small onClick={() => leggi(r)}>read {r}</Btn>)}
+        <Btn small variant="primary" onClick={() => { setBuf([]); setWork(null); setIo(0); setMsg("Memoria svuotata."); }}>Ricomincia</Btn></div>
+      <div className="row"><Chip color={io ? "arancio" : "verde"}>{"accessi al disco: " + io}</Chip><span className="small" aria-live="polite">{msg}</span></div>
+    </div>
+  );
+}
+
+/* Simulatore buffer: scrittura. */
+function BufferWrite() {
+  const [buf, setBuf] = useState([]);
+  const [disco, setDisco] = useState([]);
+  const [n, setN] = useState(1);
+  const [msg, setMsg] = useState("Il programma scrive un record alla volta.");
+  const scrivi = () => {
+    const r = "R" + n, nb = buf.concat(r);
+    if (nb.length === 3) { setDisco(disco.concat([nb])); setBuf([]); setMsg("write " + r + ": il buffer è pieno, quindi adesso il blocco intero (" + nb.join(", ") + ") va sul disco in un solo viaggio."); }
+    else { setBuf(nb); setMsg("write " + r + ": il buffer non è pieno. Copio solo dall'area di lavoro al buffer, niente disco."); }
+    setN(n + 1);
+  };
+  return (
+    <div className="stack">
+      <Grid cols={2}>
+        <div className="memo veloce"><span className="et">Buffer in RAM (posti: 3)</span>
+          <div className="celle">{[0, 1, 2].map(i => buf[i] ? <span key={i} className="cella on">{buf[i]}</span> : <span key={i} className="cella vuota">·</span>)}</div>
+        </div>
+        <div className="memo lento"><span className="et">Disco · blocchi scritti: {disco.length}</span>
+          <div className="celle">{disco.length ? disco.map((b, i) => <span key={i} className="cella blk">{b.join(" ")}</span>) : <span className="cella vuota">ancora niente</span>}</div>
+        </div>
+      </Grid>
+      <div className="row"><Btn small variant="primary" onClick={scrivi}>write R{n}</Btn><Btn small onClick={() => { setBuf([]); setDisco([]); setN(1); setMsg("Ricominciamo."); }}>Ricomincia</Btn></div>
+      <p className="small" aria-live="polite">{msg}</p>
+    </div>
+  );
+}
+
+/* Accesso sequenziale e diretto. */
+function Accesso() {
+  const [modo, setModo] = useState("seq");
+  const [cerca, setCerca] = useState(7);
+  const [passo, setPasso] = useState(0);
+  const tot = modo === "seq" ? cerca : 1;
+  const visti = modo === "seq" ? Array.from({ length: Math.min(passo, cerca) }, (_, i) => i + 1) : (passo ? [cerca] : []);
+  const trovato = passo >= tot;
+  return (
+    <div className="stack">
+      <div className="row">
+        <Btn small attivo={modo === "seq"} onClick={() => { setModo("seq"); setPasso(0); }}>Sequenziale</Btn>
+        <Btn small attivo={modo === "dir"} onClick={() => { setModo("dir"); setPasso(0); }}>Diretto (con chiave)</Btn>
+        <span className="small muted">Cerco il record</span>
+        {[3, 7, 10].map(v => <Btn key={v} small attivo={cerca === v} onClick={() => { setCerca(v); setPasso(0); }}>{v}</Btn>)}
+      </div>
+      <div className="celle">{Array.from({ length: 10 }, (_, i) => i + 1).map(i =>
+        <span key={i} className={"cella" + (visti.includes(i) ? (i === cerca ? " on" : " vista") : "")} style={{ minWidth: "2.4em", textAlign: "center" }}>{i}</span>)}</div>
+      <div className="row">
+        <Btn small variant="primary" disabled={trovato} onClick={() => setPasso(passo + 1)}>{modo === "seq" ? "Leggi il prossimo" : "Vai alla chiave " + cerca}</Btn>
+        <Btn small onClick={() => setPasso(0)}>Ricomincia</Btn>
+        <Chip color={trovato ? "verde" : "arancio"}>{"letture: " + Math.min(passo, tot)}</Chip>
+      </div>
+      <Box type={modo === "seq" ? "info" : "success"} title={modo === "seq" ? "Come una playlist senza «salta»" : "Come l'indice di un libro"}>
+        {modo === "seq" ? "I record sono uno dopo l'altro: per arrivare al " + cerca + " devo passare da tutti quelli prima. Un record nuovo si può aggiungere solo in fondo."
+          : "Do al sistema il valore della chiave (per esempio la matricola) e lui mi porta subito al record giusto, in un colpo solo."}
+      </Box>
+    </div>
+  );
+}
+
+const slides = [
+  { copertina: true, titolo: "Memorizzare i dati: i file", contenuto: () => <span>Dove finiscono i dati quando spegni il computer, come sono fatti dentro un file, come il programma li legge e li scrive e come si ritrova un record.</span>,
+    note: "Libro: Unità 1, Lezione 2." },
+
+  { sezione: "I file", titolo: "Perché i file", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">La RAM si svuota quando spegni. Per conservare grandi quantità di dati si usano i <strong>file</strong> (archivi), salvati sulla <strong>memoria di massa</strong>: disco, SSD, chiavetta.</p>
+        <p>Anche i database, che vedremo nel modulo 4, alla fine salvano i dati dentro dei file.</p>
+      </div>
+      <Box type="tip" title="Nella pizzeria">L'elenco dei clienti, i fornitori, gli ordini della settimana: tutto deve restare anche quando la cassa viene spenta la sera.</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "I file", titolo: "Tre tipi di file", contenuto: () => (
+    <Grid cols={3} stretch>
+      <Card tone="verde" title="File di testo">Sequenze di caratteri ASCII, organizzate per righe. Si aprono con il Blocco note. Spesso usati per l'input e l'output dei programmi.</Card>
+      <Card tone="azzurro" title="File binari">Sequenze di byte senza struttura che rappresentano in binario dati di qualunque tipo: una foto, una canzone, un programma.</Card>
+      <Card tone="arancio" title="File strutturati">Insiemi di <strong>record</strong> salvati in binario. Ogni record ha gli stessi <strong>campi</strong>. Sono quelli che ci interessano.</Card>
+    </Grid>),
+    note: "Domanda del libro: differenza tra file binario e strutturato? Il binario non ha struttura, lo strutturato è diviso in record e campi." },
+
+  { sezione: "I file", titolo: "Record e campi", contenuto: () => <Rubrica />,
+    note: "Un record è un insieme di informazioni (attributi) su un oggetto. Le informazioni che lo compongono sono i campi del record. Un file strutturato è una sequenza di byte organizzata a blocchi." },
+
+  { sezione: "Read e write", titolo: "Disco e RAM: read e write", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Il processore lavora solo sui dati che stanno nella <strong>memoria centrale</strong> (RAM). Quindi bisogna spostarli.</p>
+        <div className="flusso">
+          <div className="fb">💽 Memoria di massa</div>
+          <span className="fr">read →<br />← write</span>
+          <div className="fb">⚡ Memoria centrale</div>
+        </div>
+        <ul>
+          <li><code>read</code>: copia un record <strong>dal disco alla RAM</strong>.</li>
+          <li><code>write</code>: copia un record <strong>dalla RAM al disco</strong>.</li>
+        </ul>
+      </div>
+      <Box type="info" title="Chi fa il trasporto">Il sistema operativo, con il suo <strong>file system</strong>. I comandi read e write esistono in tutti i linguaggi, con nomi un po' diversi.</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Read e write", titolo: "Record logico e record fisico: il frigo", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Il disco è <strong>molto più lento</strong> della RAM. Allora si fa come in cucina.</p>
+        <p>Ti serve un uovo. Invece di andare al supermercato per ogni uovo, compri <strong>la confezione da 3</strong> e la metti in <strong>frigo</strong>. Il prossimo uovo lo prendi dal frigo.</p>
+      </div>
+      <div className="stack">
+        <Card tone="verde" title="L'uovo = record logico">Quello che il programmatore chiede: un contatto della rubrica. La sua lunghezza è la somma dei campi e la decide chi scrive il programma.</Card>
+        <Card tone="azzurro" title="La confezione = record fisico (blocco)">Quello che viaggia davvero in una sola operazione di I/O. Ha lunghezza fissa, decisa dall'hardware. Di solito contiene più record logici.</Card>
+        <Card tone="arancio" title="Il frigo = buffer">Una zona della RAM dove si parcheggia il record fisico appena letto.</Card>
+      </div>
+    </Grid>),
+    note: "Domanda del libro: cosa si intende per record logico e per record fisico?" },
+
+  { sezione: "Read e write", titolo: "Prova: la read con il buffer", contenuto: () => <BufferRead />,
+    note: "Regola: read va sul disco solo quando il record logico richiesto non è già nel buffer. Prova read R1 e poi read R2: il secondo non tocca il disco. È la figura 3 del libro." },
+
+  { sezione: "Read e write", titolo: "Prova: la write con il buffer", contenuto: () => <BufferWrite />,
+    note: "Regola: write scrive sul disco solo quando il buffer è pieno. Altrimenti copia soltanto dall'area di lavoro al buffer. Come aspettare che il sacco sia pieno prima di buttare la spazzatura." },
+
+  { sezione: "Organizzazione", titolo: "Come ritrovo un record", contenuto: () => <Accesso />,
+    note: "Sequenziale (flat file): blocchi contigui, ogni blocco ha un indirizzo. Diretto: accesso tramite il valore di un campo chiave." },
+
+  { sezione: "Organizzazione", titolo: "Che cosa scelgo come chiave?", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">La chiave deve essere <strong>unica</strong>: due record non possono avere lo stesso valore.</p>
+        <Table head={["Campo", "Va bene come chiave?"]} rows={[
+          ["Matricola del dipendente", <span className="t-success">Sì, è unica</span>],
+          ["Codice fiscale", <span className="t-success">Sì, è unico</span>],
+          ["Cognome", <span className="t-danger">No: ci sono tanti Rossi</span>],
+          ["Data di assunzione", <span className="t-danger">No: più persone assunte lo stesso giorno</span>],
+        ]} />
+      </div>
+      <Box type="tip" title="Domanda del libro">Qual è la chiave di un file ad accesso diretto con i dati dei dipendenti? La matricola o il codice fiscale.</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Verifica", titolo: "Mini-quiz", contenuto: () => (<Quiz domande={[
+      { q: "Una foto .jpg è un file...", o: ["Di testo", "Binario", "Strutturato"], a: 1, w: "Byte che rappresentano un'immagine, senza record." },
+      { q: "In una rubrica, «telefono» è...", o: ["Un record", "Un campo", "Un blocco"], a: 1, w: "È una colonna: una caratteristica di ogni contatto." },
+      { q: "Il record fisico lo decide...", o: ["Il programmatore", "L'hardware", "L'utente finale"], a: 1, w: "Il logico lo decide il programmatore, il fisico l'hardware." },
+      { q: "read R2 subito dopo read R1 (stesso blocco) va sul disco?", o: ["Sì", "No, R2 è già nel buffer"], a: 1, w: "Il blocco intero è già stato portato in RAM." },
+      { q: "Una cassetta audio è un esempio di accesso...", o: ["Sequenziale", "Diretto"], a: 0, w: "Per arrivare a metà devi far scorrere il nastro." },
+    ]} />),
+    note: "" },
+
+  { sezione: "Riepilogo", titolo: "Da ricordare (capendo, non a memoria)", contenuto: () => (
+    <Grid cols={2}>
+      <ul>
+        <li>I dati restano nei <strong>file</strong> sulla memoria di massa.</li>
+        <li>File di <strong>testo</strong>, <strong>binari</strong>, <strong>strutturati</strong> (record = riga, campo = colonna).</li>
+        <li><code>read</code> disco → RAM, <code>write</code> RAM → disco, li fa il file system.</li>
+        <li><strong>Record logico</strong> (l'uovo, lo decide il programmatore) · <strong>record fisico</strong> (la confezione, lo decide l'hardware) · <strong>buffer</strong> (il frigo).</li>
+        <li><strong>Sequenziale</strong> = scorri tutto · <strong>diretto</strong> = vai subito con la chiave.</li>
+      </ul>
+      <div className="stack">
+        <Box type="danger" title="Errori tipici">Pensare che ogni read vada sul disco · confondere record (riga) e campo (colonna) · scegliere come chiave un campo che si ripete.</Box>
+        <a className="btn primary" href="../modulo-4-database/slide.html">Modulo 4: database e DBMS ›</a>
+      </div>
+    </Grid>),
+    note: "" },
+];
+Deck.mount(slides, { modulo: 3, nome: "Memorizzare i dati: i file" });
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modulo 5 — Progettare: il modello E/R</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="../assets/deck.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const { Box, Chip, Grid, Card, Btn, Table, Quiz } = UI;
+
+/* I tre pezzi dello schema E/R. */
+function Pezzi() {
+  const [k, setK] = useState("ent");
+  const T = {
+    ent: ["Entità", "rettangolo", "Un tipo di cosa che ci interessa: Cliente, Pizza, Ordine."],
+    rel: ["Associazione", "rombo", "Un legame tra entità, con un verbo: Cliente ordina Pizza."],
+    att: ["Attributo", "pallino", "Una caratteristica: nome, telefono, prezzo."],
+  };
+  const c = (x) => k === x ? "on" : "";
+  return (
+    <Grid cols={2}>
+      <div className="er scrollx">
+        <svg viewBox="0 0 560 230" role="img" aria-label="Cliente ordina Pizza con attributi">
+          <line className="ln" x1="150" y1="110" x2="220" y2="110" /><line className="ln" x1="340" y1="110" x2="410" y2="110" />
+          {[["nome", 55], ["telefono", 125], ["gusto", 435], ["prezzo", 505]].map(([n, x]) => <g key={n} className={k === "att" ? "" : "dim"}><line className="ln" x1={x} y1="85" x2={x} y2="45" /><circle className={"att " + c("att")} cx={x} cy="45" r="7" /><text x={x} y="28" textAnchor="middle" className="m">{n}</text></g>)}
+          <g className={k === "rel" || k === "att" ? "dim" : ""}><rect className={"ent " + c("ent")} x="30" y="85" width="120" height="50" rx="4" /><text x="90" y="115" textAnchor="middle">Cliente</text></g>
+          <g className={k === "ent" || k === "att" ? "dim" : ""}><polygon className={"rel " + c("rel")} points="280,72 340,110 280,148 220,110" /><text x="280" y="115" textAnchor="middle">ordina</text></g>
+          <g className={k === "rel" || k === "att" ? "dim" : ""}><rect className={"ent " + c("ent")} x="410" y="85" width="120" height="50" rx="4" /><text x="470" y="115" textAnchor="middle">Pizza</text></g>
+        </svg>
+      </div>
+      <div className="stack">
+        <div className="row">{Object.keys(T).map(x => <Btn key={x} small attivo={k === x} onClick={() => setK(x)}>{T[x][0]}</Btn>)}</div>
+        <Box type="tip" title={T[k][0] + " · si disegna con un " + T[k][1]}>{T[k][2]}</Box>
+      </div>
+    </Grid>
+  );
+}
+
+/* Entità = stampo, istanza = modulo compilato. */
+function Istanze() {
+  const [righe, setRighe] = useState([["Rossi", "Milano"]]);
+  const [nome, setNome] = useState("Bianchi");
+  const [citta, setCitta] = useState("Napoli");
+  return (
+    <Grid cols={2}>
+      <div className="stack">
+        <Card tone="azzurro" title="Entità Persona (lo stampo)">
+          <label className="stack small">nome<input className="input" value={nome} onChange={e => setNome(e.target.value)} /></label>
+          <label className="stack small">città<input className="input" value={citta} onChange={e => setCitta(e.target.value)} /></label>
+          <Btn small variant="primary" disabled={!nome.trim()} onClick={() => setRighe(righe.concat([[nome.trim(), citta.trim()]]))}>Crea un'istanza</Btn>
+        </Card>
+        <p className="small muted">L'entità è il modulo vuoto: dice quali caselle ci sono. Ogni volta che lo compili nasce un'istanza.</p>
+      </div>
+      <div className="stack">
+        <Table head={["nome", "città"]} rows={righe} hlRow={righe.length - 1} />
+        <Box type="success" title={righe.length + (righe.length === 1 ? " istanza" : " istanze") + " dell'entità Persona"}>
+          Ogni riga è un esemplare concreto. Quando costruiremo il database: entità → <b>tabella</b>, attributo → <b>colonna</b>, istanza → <b>riga</b> (record o tupla).
+        </Box>
+      </div>
+    </Grid>
+  );
+}
+
+/* Attributi semplici, composti, multipli. */
+function Attributi() {
+  const [k, setK] = useState("sem");
+  const T = {
+    sem: ["Semplice", "Un solo valore: un numero, una parola.", "nome = «Luca» · cognome = «Bianchi» · classe = «5G»"],
+    com: ["Composto", "Si spezza in pezzi più piccoli, ma lo trattiamo come una cosa sola.", "data_nascita = giorno + mese + anno · indirizzo = via + numero + città"],
+    mul: ["Multiplo", "Può avere più valori dello stesso tipo, quanti ne servono. Nello schema c'è una N sulla linea.", "voti = 7 in 3ª, 8 in 4ª, 7 in 5ª (uno per ogni classe frequentata)"],
+  };
+  const on = x => k === x ? "on" : "";
+  const d = x => k === x ? "" : "dim";
+  return (
+    <Grid cols={2}>
+      <div className="er scrollx">
+        <svg viewBox="0 0 520 260" role="img" aria-label="Entità Studente con attributi semplici, composti e multipli">
+          <rect className="ent" x="40" y="105" width="130" height="50" rx="4" /><text x="105" y="135" textAnchor="middle">Studente</text>
+          <g className={d("sem")}>{["nome", "cognome", "classe"].map((n, i) => <g key={n}><line className="ln" x1={65 + i * 40} y1="105" x2={35 + i * 70} y2="50" /><circle className={"att " + on("sem")} cx={35 + i * 70} cy="50" r="7" /><text x={35 + i * 70} y="32" textAnchor="middle" className="m">{n}</text></g>)}</g>
+          <g className={d("com")}>
+            <line className="ln" x1="170" y1="120" x2="270" y2="95" /><text x="215" y="92" textAnchor="middle" className="m">data_nascita</text>
+            <path className={"rel " + on("com")} d="M270 70 a 25 25 0 0 1 0 50 z" />
+            {["giorno", "mese", "anno"].map((n, i) => <g key={n}><line className="ln" x1="290" y1={78 + i * 17} x2="380" y2={70 + i * 25} /><circle className={"att " + on("com")} cx="380" cy={70 + i * 25} r="6" /><text x="392" y={74 + i * 25} className="m">{n}</text></g>)}
+          </g>
+          <g className={d("mul")}>
+            <line className="ln" x1="170" y1="145" x2="330" y2="205" /><text x="245" y="168" className="card-l">N</text>
+            <circle className={"att " + on("mul")} cx="330" cy="205" r="7" /><text x="345" y="210" className="m">voti</text>
+          </g>
+        </svg>
+      </div>
+      <div className="stack">
+        <div className="row">{Object.keys(T).map(x => <Btn key={x} small attivo={k === x} onClick={() => setK(x)}>{T[x][0]}</Btn>)}</div>
+        <Box type="tip" title={"Attributo " + T[k][0].toLowerCase()}>{T[k][1]}</Box>
+        <div className="small"><span className="muted">Esempio: </span><code>{T[k][2]}</code></div>
+      </div>
+    </Grid>
+  );
+}
+
+/* Associazioni 1:1, 1:N, M:N viste come insiemi collegati. */
+const TIPI = {
+  "1:1": { a: "Persona", b: "Carta d'identità", sa: ["Rossi", "Verdi", "Bianchi"], sb: ["CI 001", "CI 002", "CI 003"], l: [[0, 0], [1, 1], [2, 2]], v: "possiede", t: "A ogni elemento del primo insieme ne corrisponde uno e uno solo del secondo, e viceversa." },
+  "1:N": { a: "Classe", b: "Studente", sa: ["3A", "4B"], sb: ["Rossi", "Verdi", "Bianchi", "Ferrari", "Carli"], l: [[0, 0], [0, 1], [0, 2], [1, 3], [1, 4]], v: "frequenta", t: "A un elemento del primo possono corrispondere più elementi del secondo, ma non viceversa: uno studente sta in una sola classe." },
+  "M:N": { a: "Film", b: "Attore", sa: ["Pretty Woman", "Notting Hill", "Se scappi ti sposo"], sb: ["Julia Roberts", "Richard Gere", "Hugh Grant"], l: [[0, 0], [0, 1], [1, 0], [1, 2], [2, 0], [2, 1]], v: "recita", t: "Più elementi da tutte e due le parti: un film ha più attori e un attore recita in più film." },
+};
+function Associazioni() {
+  const [k, setK] = useState("1:N");
+  const [sel, setSel] = useState(null);
+  const T = TIPI[k];
+  const ya = i => 50 + i * (200 / Math.max(T.sa.length, 1)) + 20, yb = i => 50 + i * (200 / T.sb.length) + 15;
+  return (
+    <Grid cols={2}>
+      <div className="er scrollx">
+        <svg viewBox="0 0 520 280" role="img" aria-label={"Associazione " + k}>
+          <text x="110" y="25" textAnchor="middle" className="card-l">{T.a}</text><text x="410" y="25" textAnchor="middle" className="card-l">{T.b}</text>
+          <ellipse cx="110" cy="150" rx="100" ry="120" className="ent" style={{ opacity: .5 }} /><ellipse cx="410" cy="150" rx="100" ry="120" className="rel" style={{ opacity: .5 }} />
+          {T.l.map(([i, j], n) => <line key={n} className={"ln" + (sel !== null && (sel[0] === "a" ? sel[1] === i : sel[1] === j) ? " on" : "")} x1="165" y1={ya(i)} x2="355" y2={yb(j)} />)}
+          {T.sa.map((s, i) => <g key={s} style={{ cursor: "pointer" }} onClick={() => setSel(["a", i])}><circle cx="170" cy={ya(i)} r="6" className="att" /><text x="160" y={ya(i) + 5} textAnchor="end">{s}</text></g>)}
+          {T.sb.map((s, j) => <g key={s} style={{ cursor: "pointer" }} onClick={() => setSel(["b", j])}><circle cx="350" cy={yb(j)} r="6" className="att" /><text x="362" y={yb(j) + 5}>{s}</text></g>)}
+        </svg>
+      </div>
+      <div className="stack">
+        <div className="row">{Object.keys(TIPI).map(x => <Btn key={x} small attivo={k === x} onClick={() => { setK(x); setSel(null); }}>{x}</Btn>)}</div>
+        <Box type="tip" title={k + " · " + T.a + " " + T.v + " " + T.b}>{T.t}</Box>
+        <p className="small muted">Tocca un nome per vedere i suoi collegamenti. Fatti sempre la domanda nei due versi: «uno di questi con quanti di quelli?» e poi al contrario.</p>
+      </div>
+    </Grid>
+  );
+}
+
+/* Cardinalità: squadra di basket. */
+function Cardinalita() {
+  const [g, setG] = useState(5);
+  const [due, setDue] = useState(false);
+  const okS = g >= 5, okG = !due;
+  return (
+    <Grid cols={2}>
+      <div className="stack">
+        <div className="er scrollx">
+          <svg viewBox="0 0 520 120" role="img" aria-label="Squadra (1,1) Gioca (5,N) Giocatore">
+            <rect className="ent" x="10" y="35" width="120" height="50" rx="4" /><text x="70" y="65" textAnchor="middle">Squadra</text>
+            <line className="ln" x1="130" y1="60" x2="200" y2="60" /><text x="165" y="48" textAnchor="middle" className="card-l">(1,1)</text>
+            <polygon className="rel" points="260,25 320,60 260,95 200,60" /><text x="260" y="65" textAnchor="middle">Gioca</text>
+            <line className="ln" x1="320" y1="60" x2="390" y2="60" /><text x="355" y="48" textAnchor="middle" className="card-l">(5,N)</text>
+            <rect className="ent" x="390" y="35" width="120" height="50" rx="4" /><text x="450" y="65" textAnchor="middle">Giocatore</text>
+          </svg>
+        </div>
+        <label className="stack small"><span>Giocatori nei Boston Celtics: <b className="mono">{g}</b></span>
+          <input type="range" min="1" max="12" value={g} onChange={e => setG(+e.target.value)} /></label>
+        <label className="row small"><input type="checkbox" checked={due} onChange={e => setDue(e.target.checked)} style={{ width: 22, height: 22 }} /> Luka Doncic gioca sia nei Celtics sia nei Mavericks</label>
+      </div>
+      <div className="stack">
+        <Box type={okS ? "success" : "danger"} title={"(5,N) · " + (okS ? "va bene" : "non va bene")}>{okS ? "La squadra ha almeno 5 giocatori (minimo 5) e non c'è un massimo (N)." : "Servono almeno 5 giocatori per giocare: il minimo è 5."}</Box>
+        <Box type={okG ? "success" : "danger"} title={"(1,1) · " + (okG ? "va bene" : "non va bene")}>{okG ? "Ogni giocatore sta in almeno 1 e al massimo 1 squadra: esattamente una." : "Un giocatore può stare al massimo in una squadra."}</Box>
+        <Box type="tip" title="Il trucco per leggerla">Primo numero: <b>può essere zero?</b> (0 = facoltativo). Secondo numero: <b>può essere più di uno?</b> (N = sì, quanti vuoi).</Box>
+      </div>
+    </Grid>
+  );
+}
+
+const slides = [
+  { copertina: true, titolo: "Progettare: il modello E/R", contenuto: () => <span>Prima di costruire un database si fa il progetto, come per una casa. Entità, attributi e associazioni: i tre pezzi con cui si disegna qualsiasi database.</span>,
+    note: "Libro: Unità 2, Lezioni 1, 2 e 3." },
+
+  { sezione: "Modelli", titolo: "Prima il progetto, poi i mattoni", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <Card tone="azzurro" title="Dato">Un fatto raccolto osservando o misurando.</Card>
+        <Card tone="arancio" title="Informazione">L'interpretazione o il collegamento tra i dati che permette di decidere.</Card>
+        <p>Per descrivere la realtà si usa un <strong>modello</strong>: una versione semplificata in cui tieni <strong>solo quello che serve</strong> (si chiama <strong>astrazione</strong>).</p>
+        <div className="flusso"><div className="fb">Realtà</div><span className="fr">→ modellizzazione →</span><div className="fb on">Modello</div></div>
+      </div>
+      <div className="stack">
+        <Box type="tip" title="Nella pizzeria">Del cliente ci interessano nome, telefono e indirizzo. Il colore preferito o il nome del cane no. Il sistema informativo non rappresenta tutta la realtà, ma il <strong>modello</strong> di una sua parte.</Box>
+        <Box type="info" title="Il lavoro del DBA">Il progettista (DBA, DataBase Administrator) decide <strong>quale parte della realtà è di interesse</strong> per le applicazioni che useranno il database.</Box>
+      </div>
+    </Grid>),
+    note: "Una metodologia di progettazione non è altro che la formalizzazione del buon senso con cui lavorano i progettisti." },
+
+  { sezione: "Modelli", titolo: "Modello concettuale e modello logico", contenuto: () => (
+    <Grid cols={2} stretch>
+      <Card tone="verde" title="Modello concettuale (semantico)">
+        <p>Il disegno <strong>per gli umani</strong>: descrive la realtà con una logica naturale, facile da capire. Si usa nella fase di progettazione.</p>
+        <p className="small muted">Esempio: lo schema <strong>E/R</strong>, che vediamo adesso.</p>
+      </Card>
+      <Card tone="viola" title="Modello logico">
+        <p>Un <strong>compromesso</strong> tra descrivere facilmente la realtà e gestire i dati in modo efficiente. È il modo in cui il DBMS vede i dati.</p>
+        <p className="small muted">Esempio: le tabelle del modello relazionale.</p>
+      </Card>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Lo schema E/R", titolo: "Tre pezzi soltanto", contenuto: () => <Pezzi />,
+    note: "E/R = Entità/Relazioni (Entity/Relationship). Modello semplice e intuitivo, ma completo, e facile da disegnare." },
+
+  { sezione: "Lo schema E/R", titolo: "Entità e istanza (il tuo «da capire!»)", contenuto: () => <Istanze />,
+    note: "Libro: si chiama istanza (o occorrenza) dell'entità un esemplare della classe. Se Persona è un'entità con nome e città, il signor Rossi di Milano è un'istanza. Come Fido è un'istanza di «cane»." },
+
+  { sezione: "Lo schema E/R", titolo: "Gli attributi", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Gli <strong>attributi</strong> descrivono un'entità o un'associazione. Non esistono da soli.</p>
+        <p>Ogni attributo ha:</p>
+        <ul>
+          <li>un <strong>nome</strong>: <code>sesso</code></li>
+          <li>un <strong>tipo</strong>: numero, stringa, carattere, data…</li>
+          <li>un <strong>dominio</strong>: i valori che può assumere, per esempio <code>M</code> o <code>F</code></li>
+        </ul>
+      </div>
+      <div className="stack">
+        <Card tone="verde" title="Obbligatorio">Deve avere un valore. La data di nascita di una persona.</Card>
+        <Card tone="azzurro" title="Opzionale">Può restare vuoto. Il telefono di casa.</Card>
+      </div>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Lo schema E/R", titolo: "Semplici, composti, multipli", contenuto: () => <Attributi />,
+    note: "Figure 3 e 4 del libro: data_nascita e indirizzo come attributi composti, il simbolo N per gli attributi multipli." },
+
+  { sezione: "Associazioni", titolo: "Le associazioni", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Le <strong>relazioni</strong>, o <strong>associazioni</strong>, sono i <strong>legami logici</strong> tra due o più entità.</p>
+        <ul>
+          <li>Si disegnano con un <strong>rombo</strong> collegato alle entità.</li>
+          <li>Si chiamano con un <strong>verbo</strong>: Studente <em>frequenta</em> Istituto.</li>
+          <li>Un'<strong>occorrenza</strong> di associazione collega un'istanza di ogni entità: «Rossi frequenta l'ITIS Galilei».</li>
+        </ul>
+      </div>
+      <Box type="info" title="Perché «associazione»">Il libro preferisce questo nome per non confonderlo con la «relazione» del modello relazionale, che è un'altra cosa (una tabella).</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Associazioni", titolo: "1:1, 1:N, M:N", contenuto: () => <Associazioni />,
+    note: "Figure 3, 4 e 5 del libro: Uomo coniugato Donna (1:1), Classe frequenta Studente (1:N), Film recita Attore (M:N)." },
+
+  { sezione: "Associazioni", titolo: "La cardinalità (min, max)", contenuto: () => <Cardinalita />,
+    note: "La cardinalità definisce con quante istanze un'entità può partecipare a un'associazione: partecipazione minima e massima. Figura 6 del libro." },
+
+  { sezione: "Verifica", titolo: "Mini-quiz", contenuto: () => (<Quiz domande={[
+      { q: "«Luca Bianchi, 5G» rispetto all'entità Studente è...", o: ["Un attributo", "Un'istanza", "Un'associazione"], a: 1, w: "È un esemplare concreto: una riga della tabella." },
+      { q: "«indirizzo» (via, numero, città) è un attributo...", o: ["Semplice", "Composto", "Multiplo"], a: 1, w: "Si spezza in sottoattributi." },
+      { q: "Squadra e Giocatore: ogni giocatore in una squadra, ogni squadra tanti giocatori. È...", o: ["1:1", "1:N", "M:N"], a: 1, w: "Uno a molti, ma non al contrario." },
+      { q: "Studente e Corso opzionale: uno studente fa più corsi, un corso ha più studenti. È...", o: ["1:1", "1:N", "M:N"], a: 2, w: "Molti da tutte e due le parti." },
+      { q: "(0,N) vuol dire...", o: ["Esattamente uno", "Facoltativo, e quanti se ne vuole", "Almeno N"], a: 1, w: "Minimo zero, massimo illimitato." },
+    ]} />),
+    note: "" },
+
+  { sezione: "Riepilogo", titolo: "Da ricordare (capendo, non a memoria)", contenuto: () => (
+    <Grid cols={2}>
+      <ul>
+        <li><strong>Modello</strong> = la realtà semplificata, solo quello che serve. Lo decide il <strong>DBA</strong>.</li>
+        <li><strong>Concettuale</strong> (per umani, es. E/R) · <strong>logico</strong> (come lo vede il DBMS).</li>
+        <li>E/R: <strong>entità</strong> ▭ · <strong>attributi</strong> ○ · <strong>associazioni</strong> ◇ con un verbo.</li>
+        <li><strong>Entità</strong> = stampo → tabella. <strong>Istanza</strong> = esemplare → riga.</li>
+        <li>Attributi <strong>semplici</strong>, <strong>composti</strong>, <strong>multipli</strong> (N); <strong>obbligatori</strong> o <strong>opzionali</strong>.</li>
+        <li><strong>1:1</strong>, <strong>1:N</strong>, <strong>M:N</strong>; <strong>cardinalità</strong> (min, max).</li>
+      </ul>
+      <div className="stack">
+        <Box type="danger" title="Errori tipici">Confondere entità e istanza · guardare l'associazione in un verso solo (1:N letto al contrario sembra N:1) · dimenticare che il minimo 0 vuol dire facoltativo.</Box>
+        <a className="btn primary" href="../allenamento/allenatore.html">Allenati: riconosci al volo ›</a>
+      </div>
+    </Grid>),
+    note: "" },
+];
+Deck.mount(slides, { modulo: 5, nome: "Progettare: il modello E/R" });
+</script>
+</body>
+</html>

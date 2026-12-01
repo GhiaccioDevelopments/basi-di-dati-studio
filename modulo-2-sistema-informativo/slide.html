@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modulo 2 — Sistema informativo e ICT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="../assets/deck.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const { Box, Chip, Grid, Card, Btn, Table, Rete, Quiz } = UI;
+
+/* Cerchi concentrici della figura 5. */
+const CER = [
+  { k: "az", label: "Azienda", st: { inset: "0", background: "color-mix(in srgb, var(--viola) 8%, transparent)" }, t: "Tutta l'impresa: persone, locali, forni, soldi, clienti." },
+  { k: "org", label: "Sistema organizzativo", st: { left: "8%", right: "8%", top: "14%", bottom: "0", background: "color-mix(in srgb, var(--azzurro) 8%, transparent)" }, t: "Come è organizzato il lavoro: ruoli, reparti, chi fa cosa." },
+  { k: "inf", label: "Sistema informativo", st: { left: "18%", right: "18%", top: "31%", bottom: "0", background: "color-mix(in srgb, var(--arancio) 10%, transparent)" }, t: "Persone + strumenti + procedure per raccogliere, conservare ed elaborare le informazioni. Esiste anche senza computer: il quaderno degli ordini di Mario è già un sistema informativo." },
+  { k: "ict", label: "Sistema informatico", st: { left: "30%", right: "30%", top: "50%", bottom: "0", background: "color-mix(in srgb, var(--verde) 14%, transparent)" }, t: "Solo la parte fatta con il computer: hardware e software che elaborano i dati e automatizzano il sistema informativo." },
+];
+function Cerchi() {
+  const [k, setK] = useState("inf");
+  const c = CER.find(x => x.k === k);
+  return (
+    <Grid cols={2}>
+      <div className="cerchi">
+        {CER.map(x => <div key={x.k} className={k === x.k ? "on" : ""} style={x.st} onClick={() => setK(x.k)}>{x.label}</div>)}
+      </div>
+      <div className="stack">
+        <Box type="tip" title={c.label}>{c.t}</Box>
+        <p className="small muted">Tocca un cerchio. Ogni cerchio sta dentro quello più grande: il sistema informatico è una parte del sistema informativo.</p>
+      </div>
+    </Grid>
+  );
+}
+
+/* Strumenti ICT collegati ai livelli della piramide. */
+const STR = [
+  { k: "EDP", nome: "Electronic Data Processing", liv: "o", es: "La cassa che batte gli scontrini, il programma delle fatture e delle buste paga.", t: "Automatizza le attività strutturate e ripetitive: gestione amministrativa e dei dati aziendali." },
+  { k: "MIS", nome: "Management Information System", liv: "t", es: "Il riepilogo mensile: quante pizze ha fatto ogni locale, quanta mozzarella è stata usata.", t: "Attività parzialmente strutturate e non regolari. Lavora con dati aggregati e sintetici. Ne fanno parte ERP e data warehouse." },
+  { k: "ERP", nome: "Enterprise Resource Planning", liv: "t", es: "Un unico gestionale per magazzino, ordini ai fornitori, personale e contabilità di tutte le pizzerie.", t: "Sistema amministrativo integrato: tutte le operazioni gestionali in un unico software." },
+  { k: "DW", nome: "Data warehouse", liv: "t", es: "Il magazzino dove arrivano i dati di tutte e dieci le pizzerie, già ordinati per essere analizzati.", t: "Raccoglie dati di sintesi e di dettaglio dai database aziendali (o esterni), organizzati per cruscotti, grafici, report, DSS ed EIS." },
+  { k: "EIS", nome: "Executive Information System", liv: "s", es: "Il cruscotto di Mario: incasso di oggi, confronto con l'anno scorso, pizzeria migliore e peggiore.", t: "Dà ai vertici accesso semplice e veloce alle informazioni rilevanti, con indicatori e report di controllo. Spesso usa i DSS." },
+  { k: "DSS", nome: "Decision Support System", liv: "s", es: "«Se apro a Milano invece che a Torino, quanto guadagno?» Il sistema simula le due alternative.", t: "Usa modelli e dati storici (dal data warehouse) per simulare e confrontare alternative decisionali, anche con previsioni sul futuro." },
+];
+const NOMI_LIV = { s: ["Strategico", "arancio"], t: ["Tattico", "azzurro"], o: ["Operativo", "verde"] };
+function Strumenti() {
+  const [k, setK] = useState("EDP");
+  const s = STR.find(x => x.k === k);
+  return (
+    <Grid cols={2}>
+      <div className="stack">
+        <div className="piramide">
+          {["s", "t", "o"].map((l, i) => (
+            <div key={l} className={"liv l" + (i + 1) + " " + NOMI_LIV[l][1] + (s.liv === l ? " on" : "")} style={{ cursor: "default" }}>
+              <b>{NOMI_LIV[l][0]}</b>
+              <span>{STR.filter(x => x.liv === l).map(x => x.k === "DW" ? "Data warehouse" : x.k).join(" · ")}</span>
+            </div>
+          ))}
+        </div>
+        <div className="row">{STR.map(x => <Btn key={x.k} small attivo={k === x.k} onClick={() => setK(x.k)}>{x.k === "DW" ? "Data warehouse" : x.k}</Btn>)}</div>
+      </div>
+      <div className="stack">
+        <Box type="tip" title={(s.k === "DW" ? "" : s.k + " · ") + s.nome}>{s.t}</Box>
+        <Box type="success" title="Nella pizzeria">{s.es}</Box>
+        <div><Chip color={NOMI_LIV[s.liv][1]}>{"livello " + NOMI_LIV[s.liv][0].toLowerCase()}</Chip></div>
+      </div>
+    </Grid>
+  );
+}
+
+/* DSS: simulazione molto semplice di due alternative. */
+function Dss() {
+  const [prezzo, setPrezzo] = useState(8);
+  const alt = [
+    { n: "A · Milano", affitto: 4000, clienti: 2600 - (prezzo - 7) * 260 },
+    { n: "B · Torino", affitto: 2200, clienti: 1900 - (prezzo - 7) * 150 },
+  ].map(a => ({ ...a, utile: Math.round(a.clienti * prezzo * 0.55 - a.affitto) }));
+  const best = alt[0].utile >= alt[1].utile ? 0 : 1;
+  return (
+    <Grid cols={2}>
+      <div className="stack">
+        <div className="flusso">
+          <div className="fb">Modello<small>clienti, prezzo, affitto</small></div><span className="fr">+</span>
+          <div className="fb">🗄️ Dati storici<small>dal data warehouse</small></div><span className="fr">→</span>
+          <div className="fb on">Simulazione</div>
+        </div>
+        <label className="stack small">
+          <span>Prezzo medio di una pizza: <b className="mono">{prezzo} €</b></span>
+          <input type="range" min="6" max="11" step="1" value={prezzo} onChange={e => setPrezzo(+e.target.value)} />
+        </label>
+        <p className="xs muted">Numeri inventati, servono solo a vedere come ragiona un DSS.</p>
+      </div>
+      <div className="stack">
+        {alt.map((a, i) => (
+          <Card key={i} tone={i === best ? "verde" : ""} title={"Alternativa " + a.n}>
+            <div className="small mono">clienti al mese ≈ {a.clienti} · affitto {a.affitto} €</div>
+            <div>Utile stimato: <b className="mono">{a.utile} € / mese</b> {i === best && <Chip color="verde">migliore</Chip>}</div>
+          </Card>
+        ))}
+        <Box type="info" title="Il DSS non decide">Mostra le conseguenze di ogni scelta. La decisione resta a Mario.</Box>
+      </div>
+    </Grid>
+  );
+}
+
+/* Intranet, extranet, firewall. */
+const CHI = [
+  { k: "dip", n: "Pizzaiolo (dipendente)", intra: true, extra: true, t: "È dentro l'azienda: il firewall lo fa entrare nella intranet (turni, ricette)." },
+  { k: "for", n: "Fornitore di farina", intra: false, extra: true, t: "È esterno ma autorizzato: entra solo nella extranet per vedere e gestire i suoi ordini." },
+  { k: "sco", n: "Sconosciuto da Internet", intra: false, extra: false, t: "Nessuna abilitazione: il firewall lo blocca. Vede solo il sito pubblico." },
+];
+function Accessi() {
+  const [k, setK] = useState("dip");
+  const c = CHI.find(x => x.k === k);
+  const nodi = [
+    { id: "net", tipo: "router", label: "Internet", x: 350, y: 40 },
+    { id: "fw", tipo: "switch", label: "Firewall", x: 350, y: 130, colore: "danger", on: true },
+    { id: "intra", tipo: "switch", label: "Intranet", sub: "dipendenti", x: 200, y: 240, colore: "verde", on: c.intra, spento: !c.intra },
+    { id: "extra", tipo: "switch", label: "Extranet", sub: "clienti, fornitori", x: 500, y: 240, colore: "azzurro", on: c.extra, spento: !c.extra },
+    { id: "u", tipo: "pc", label: c.n.split(" ")[0], x: 600, y: 40, colore: "arancio" },
+  ];
+  const link = [
+    { da: "u", a: "net", on: true }, { da: "net", a: "fw", on: true },
+    { da: "fw", a: "intra", on: c.intra, off: !c.intra }, { da: "fw", a: "extra", on: c.extra, off: !c.extra }, { da: "intra", a: "extra", label: "stesse informazioni" },
+  ];
+  return (
+    <Grid cols={2}>
+      <Rete nodi={nodi} link={link} h={290} alt="Internet, firewall, intranet ed extranet" />
+      <div className="stack">
+        <div className="row">{CHI.map(x => <Btn key={x.k} small attivo={k === x.k} onClick={() => setK(x.k)}>{x.n}</Btn>)}</div>
+        <Box type={c.extra ? "success" : "danger"} title={c.extra ? "Accesso consentito" : "Bloccato dal firewall"}>{c.t}</Box>
+      </div>
+    </Grid>
+  );
+}
+
+const slides = [
+  { copertina: true, titolo: "Sistema informativo e strumenti ICT", contenuto: () => <span>Chi raccoglie e organizza le informazioni in azienda, che differenza c'è tra sistema informativo e sistema informatico, e quali programmi usa ogni livello della piramide.</span>,
+    note: "Libro: Unità 1, Lezione 1, paragrafi 1.3, 1.4 e 1.5." },
+
+  { sezione: "Sistema informativo", titolo: "Il sistema informativo aziendale", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">È <strong>tutto il modo</strong> in cui l'azienda raccoglie, conserva ed elabora i dati per produrre informazioni utili.</p>
+        <p>È fatto di tre ingredienti coordinati:</p>
+        <div className="row"><Chip color="arancio">risorse umane</Chip><Chip color="azzurro">strumenti</Chip><Chip color="verde">procedure</Chip></div>
+        <p className="small muted">Nella pizzeria: la cassiera (persona), il registratore di cassa (strumento), la regola «a fine serata si conta l'incasso e si scrive sul registro» (procedura).</p>
+      </div>
+      <Box type="info" title="Per chi lavora">Per tutti i soggetti interessati alla vita dell'impresa, interni ed esterni: si chiamano <strong>stakeholder</strong>. Finanziatori, fornitori, clienti, dipendenti, lo Stato.</Box>
+    </Grid>),
+    note: "Definizione del libro: insieme coordinato delle risorse umane, degli strumenti e delle procedure il cui compito è raccogliere, memorizzare ed elaborare i dati per produrre informazioni utili per tutti i soggetti interessati alla vita dell'impresa (stakeholder)." },
+
+  { sezione: "Sistema informativo", titolo: "Due parti e tre scopi", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <Card tone="arancio" title="Sistema informativo contabile">Informazioni <strong>quantitative contabili</strong>: soldi che entrano ed escono, per fatti interni ed esterni. «Questo mese 42.000 € di incasso, 18.000 € di spese.»</Card>
+        <Card tone="azzurro" title="Sistema informativo non contabile">Informazioni <strong>qualitative e quantitative</strong> su impresa, mercato e ambiente. «I clienti preferiscono l'impasto integrale.»</Card>
+      </div>
+      <div className="stack">
+        <p>Il sistema informativo serve a:</p>
+        <ol>
+          <li>produrre le informazioni per le <strong>decisioni</strong>;</li>
+          <li>far <strong>circolare</strong> le informazioni dentro l'azienda e verso l'esterno;</li>
+          <li><strong>analizzare</strong> come sta andando l'impresa.</li>
+        </ol>
+      </div>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Sistema informativo", titolo: "Informativo o informatico?", contenuto: () => <Cerchi />,
+    note: "Figura 5 del libro. Trabocchetto classico: il sistema informativo non richiede per forza i computer." },
+
+  { sezione: "Sistema informativo", titolo: "Perché mettere il computer", contenuto: () => (
+    <Grid cols={3} stretch>
+      <Card tone="verde" title="Tanti dati">Gestisce quantità enormi di dati: tutti gli scontrini di dieci pizzerie per anni.</Card>
+      <Card tone="azzurro" title="Meno errori">Riduce gli errori umani: la somma la fa il programma, non la cassiera stanca.</Card>
+      <Card tone="arancio" title="Subito, ovunque">Smista le informazioni velocemente dove servono: bilanci, ordini, fatture, buste paga.</Card>
+      <Box type="info" title="Comunicazione">Ogni azienda moderna usa una rete interna collegata a Internet per comunicare dentro e fuori. Deve essere efficiente, sicura e aggiornata.</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Strumenti ICT", titolo: "Ogni livello ha i suoi strumenti", contenuto: () => <Strumenti />,
+    note: "ICT = Information and Communication Technology. Figura 6 del libro. Non imparare le sigle a caso: abbinale a chi le usa. Più si sale, più i dati sono riassunti." },
+
+  { sezione: "Strumenti ICT", titolo: "Il percorso dei dati", contenuto: () => (
+    <div className="stack-lg">
+      <div className="flusso" style={{ justifyContent: "center" }}>
+        <div className="fb">🗄️ Database aziendale<small>ogni scontrino</small></div><span className="fr">→</span>
+        <div className="fb">Data warehouse<small>dati ordinati e riassunti</small></div><span className="fr">→</span>
+        <div className="fb">MIS · ERP<small>riepiloghi per i quadri</small></div><span className="fr">→</span>
+        <div className="fb on">DSS · EIS<small>cruscotto e simulazioni per Mario</small></div>
+      </div>
+      <Grid cols={3}>
+        <Card tone="verde" title="EDP">Lavora direttamente sul database con il personale esecutivo.</Card>
+        <Card tone="azzurro" title="MIS">Usa il data warehouse e l'ERP per la direzione operativa.</Card>
+        <Card tone="arancio" title="EIS e DSS">Prendono dal data warehouse ciò che serve alla direzione strategica.</Card>
+      </Grid>
+    </div>),
+    note: "" },
+
+  { sezione: "Strumenti ICT", titolo: "Come ragiona un DSS", contenuto: () => <Dss />,
+    note: "Figura 7 del libro: modello + dati → simulazione → alternativa A o alternativa B." },
+
+  { sezione: "E-business", titolo: "L'e-business", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Con Internet le distanze e i tempi contano meno: si può lavorare con chiunque, <strong>24 ore su 24</strong>.</p>
+        <ul>
+          <li>Le applicazioni di <strong>e-business</strong> cambiano i modelli strategici e operativi dell'azienda.</li>
+          <li>Cambiano anche i rapporti con clienti, fornitori e partner.</li>
+          <li>L'informazione diventa <strong>attiva</strong>: circola e genera nuove idee. Nascono le <em>aziende estese</em>.</li>
+        </ul>
+      </div>
+      <Box type="success" title="Nella pizzeria">Ordini online, il fornitore che vede da solo quando sta per finire la farina, i responsabili che condividono le ricette nuove tra tutte le sedi.</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "E-business", titolo: "Intranet, extranet e firewall", contenuto: () => <Accessi />,
+    note: "Intranet: rete aziendale con i protocolli di Internet ma non aperta al mondo. Extranet: come la intranet, ma con accesso anche ad attori esterni abilitati; sicurezza ancora più stringente. Firewall: il buttafuori." },
+
+  { sezione: "Verifica", titolo: "Mini-quiz", contenuto: () => (<Quiz domande={[
+      { q: "Un registro di carta per le assenze è...", o: ["Un sistema informativo senza sistema informatico", "Un sistema informatico", "Un DSS"], a: 0, w: "Persone + regole + strumento, ma niente computer." },
+      { q: "Quale strumento simula alternative decisionali?", o: ["EDP", "DSS", "ERP"], a: 1, w: "Decision Support System." },
+      { q: "Il programma per battere gli scontrini tutti i giorni è...", o: ["EDP", "EIS", "Data warehouse"], a: 0, w: "Attività strutturata e ripetitiva: livello operativo." },
+      { q: "Il fornitore che entra nel sistema aziendale per gestire i suoi ordini usa...", o: ["La intranet", "L'extranet", "Il firewall"], a: 1, w: "L'extranet apre l'accesso a esterni autorizzati." },
+    ]} />),
+    note: "" },
+
+  { sezione: "Riepilogo", titolo: "Da ricordare (capendo, non a memoria)", contenuto: () => (
+    <Grid cols={2}>
+      <ul>
+        <li><strong>Sistema informativo</strong> = persone + strumenti + procedure. Può esistere senza computer.</li>
+        <li><strong>Sistema informatico</strong> = la parte automatizzata (hardware + software).</li>
+        <li>Stakeholder = tutti quelli interessati all'azienda.</li>
+        <li><strong>EDP</strong> operativo · <strong>MIS</strong> (con ERP e data warehouse) tattico · <strong>EIS</strong> e <strong>DSS</strong> strategico.</li>
+        <li><strong>Intranet</strong> solo dipendenti · <strong>extranet</strong> anche esterni autorizzati · <strong>firewall</strong> controlla chi entra.</li>
+      </ul>
+      <div className="stack">
+        <Box type="danger" title="Errori tipici">Usare «informativo» e «informatico» come sinonimi · pensare che l'extranet sia una tecnologia diversa: è la stessa, cambia chi entra · mettere il DSS al livello operativo.</Box>
+        <a className="btn primary" href="../modulo-3-file/slide.html">Modulo 3: memorizzare i dati ›</a>
+      </div>
+    </Grid>),
+    note: "" },
+];
+Deck.mount(slides, { modulo: 2, nome: "Sistema informativo e ICT" });
+</script>
+</body>
+</html>

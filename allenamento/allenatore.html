@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allenatore — Riconosci al volo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="../assets/deck.js"></script>
+<style>html, body, #root { height: auto; }</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef } = React;
+const { Box, Chip, Btn, Pagina } = UI;
+
+/* Ogni sfida: opzioni fisse e un mazzo di carte {t, a: indice opzione, w: perché}. */
+const SFIDE = {
+  dato: {
+    nome: "Dato o informazione?", opz: ["Dato", "Informazione"],
+    carte: [
+      { t: "42", a: 0, w: "Un numero senza contesto." },
+      { t: "Rossi", a: 0, w: "Un cognome da solo non dice nulla." },
+      { t: "Questo mese la pizzeria di Napoli ha incassato il 20% in più di Roma", a: 1, w: "Dati confrontati: ti fanno capire dove va meglio." },
+      { t: "18°C", a: 0, w: "Una misura senza dove e quando." },
+      { t: "Domani a Torino ci saranno 18°C: basta una giacca leggera", a: 1, w: "Dati interpretati che aiutano a decidere." },
+      { t: "Mozzarella", a: 0, w: "Una parola." },
+      { t: "La mozzarella finisce sempre il sabato: ordiniamone di più il venerdì", a: 1, w: "Dati collegati che portano a una decisione." },
+      { t: "12/03/2026", a: 0, w: "Una data da sola." },
+      { t: "Il 12 marzo Luca ha preso 8 nella verifica di informatica", a: 1, w: "Dati messi insieme con un significato." },
+      { t: "Lo scorso Natale eravamo primi nelle vendite, quest'anno secondi", a: 1, w: "Confronto nel tempo: è l'esempio del libro." },
+    ],
+  },
+  livello: {
+    nome: "Chi prende questa decisione?", opz: ["Strategica (dirigenti)", "Tattica (quadri)", "Operativa (esecutivi)"],
+    carte: [
+      { t: "Aprire la catena anche in Spagna", a: 0, w: "Obiettivo globale a lungo termine." },
+      { t: "Quanti pizzaioli mettere in turno a dicembre nella pizzeria di Roma", a: 1, w: "Programmazione delle risorse, medio termine." },
+      { t: "Sfornare la pizza del tavolo 7", a: 2, w: "Conduzione dell'attività di tutti i giorni." },
+      { t: "Puntare su prodotti più innovativi per l'anno prossimo", a: 0, w: "Politica aziendale a lungo termine." },
+      { t: "Fare lo sconto del martedì nelle pizzerie del Sud per raggiungere l'obiettivo di vendita", a: 1, w: "I quadri decidono come raggiungere l'obiettivo dato dall'alto." },
+      { t: "Ordinare altre 10 casse di pomodoro perché stanno finendo", a: 2, w: "Gestione immediata delle risorse." },
+      { t: "Controllare ogni mese se le pizzerie raggiungono il budget", a: 1, w: "Controllo sul conseguimento degli obiettivi." },
+      { t: "Battere lo scontrino al cliente", a: 2, w: "Attività esecutiva, breve termine." },
+      { t: "Diventare la catena di pizzerie più grande d'Italia in 5 anni", a: 0, w: "Scelta degli obiettivi aziendali." },
+    ],
+  },
+  ict: {
+    nome: "Quale strumento ICT?", opz: ["EDP", "MIS / ERP", "Data warehouse", "DSS", "EIS"],
+    carte: [
+      { t: "Stampa le buste paga di tutti i dipendenti ogni mese", a: 0, w: "Attività strutturata e ripetitiva." },
+      { t: "Simula quanto guadagnerei aprendo a Milano oppure a Torino", a: 3, w: "Confronta alternative decisionali." },
+      { t: "Un unico gestionale per magazzino, ordini e personale di tutte le sedi", a: 1, w: "Sistema amministrativo integrato: ERP, parte del MIS." },
+      { t: "Raccoglie i dati di tutte le pizzerie, ordinati per poterli analizzare", a: 2, w: "Il magazzino dei dati che alimenta DSS ed EIS." },
+      { t: "Il cruscotto di Mario con pochi indicatori: incasso, confronto con l'anno scorso", a: 4, w: "Accesso semplice e veloce per i vertici." },
+      { t: "Emette le fatture ai clienti", a: 0, w: "Gestione amministrativa di routine." },
+      { t: "Riepilogo mensile delle pizze vendute per ogni locale, per i responsabili di zona", a: 1, w: "Dati aggregati per il livello tattico." },
+      { t: "Usa dati storici e modelli predittivi per prevedere le vendite dell'estate", a: 3, w: "Analisi per valutare alternative future." },
+    ],
+  },
+  assoc: {
+    nome: "Che tipo di associazione?", opz: ["1:1", "1:N", "M:N"],
+    carte: [
+      { t: "Persona — possiede — Codice fiscale", a: 0, w: "Ognuno ne ha uno e ogni codice è di una sola persona." },
+      { t: "Madre — partorisce — Figlio", a: 1, w: "Una madre più figli, un figlio una sola madre." },
+      { t: "Studente — segue — Materia", a: 2, w: "Più materie per studente, più studenti per materia." },
+      { t: "Pizzeria — impiega — Dipendente (ognuno lavora in una sola sede)", a: 1, w: "Una sede tanti dipendenti, un dipendente una sede." },
+      { t: "Cliente — ordina — Pizza (dal menù)", a: 2, w: "Un cliente ordina più pizze, la stessa pizza la ordinano tanti clienti." },
+      { t: "Nazione — ha come capitale — Città", a: 0, w: "Una capitale per nazione, ed è capitale di una sola nazione." },
+      { t: "Classe — frequenta — Studente", a: 1, w: "È l'esempio del libro (figura 4)." },
+      { t: "Film — recita — Attore", a: 2, w: "È l'esempio del libro (figura 5)." },
+      { t: "Autore — scrive — Libro (ogni libro ha un solo autore)", a: 1, w: "Con un solo autore per libro è 1:N. Con più autori diventerebbe M:N." },
+    ],
+  },
+};
+function mescola(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function Sfida({ s }) {
+  const [mazzo, setMazzo] = useState(() => mescola(s.carte));
+  const [i, setI] = useState(0);
+  const [scelta, setScelta] = useState(null);
+  const [punti, setPunti] = useState(0);
+  const [serie, setSerie] = useState(0);
+  const finito = i >= mazzo.length;
+  const c = mazzo[i];
+  const rispondi = k => {
+    if (scelta !== null) return;
+    setScelta(k);
+    if (k === c.a) { setPunti(punti + 1); setSerie(serie + 1); } else setSerie(0);
+  };
+  const ricomincia = () => { setMazzo(mescola(s.carte)); setI(0); setScelta(null); setPunti(0); setSerie(0); };
+  if (finito) return (
+    <div className="carta">
+      <div className="frase">Hai finito: {punti} su {mazzo.length}.</div>
+      <p className="muted">{punti === mazzo.length ? "Perfetto, questo argomento lo hai capito." : punti >= mazzo.length * 0.7 ? "Bene. Rileggi le spiegazioni di quelle sbagliate." : "Torna sul modulo collegato e riprova: le carte cambiano ordine."}</p>
+      <div className="row"><Btn variant="primary" onClick={ricomincia}>Ricomincia</Btn></div>
+    </div>
+  );
+  return (
+    <div className="carta">
+      <div className="row"><Chip color="azzurro">{"carta " + (i + 1) + " di " + mazzo.length}</Chip><Chip color="verde">{"punti " + punti}</Chip>{serie >= 3 && <Chip color="arancio">{"serie " + serie}</Chip>}</div>
+      <div className="frase">{c.t}</div>
+      <div className="quiz-o">
+        {s.opz.map((o, k) => {
+          const cls = scelta === null ? "" : k === c.a ? " giusta" : k === scelta ? " sbagliata" : "";
+          return <button key={k} type="button" className={"btn" + cls} disabled={scelta !== null} onClick={() => rispondi(k)}>{(scelta !== null && k === c.a ? "✓ " : scelta === k ? "✗ " : "") + o}</button>;
+        })}
+      </div>
+      {scelta !== null && <Box type={scelta === c.a ? "success" : "danger"} title={scelta === c.a ? "Giusto" : "Era: " + s.opz[c.a]}>{c.w}</Box>}
+      {scelta !== null && <div className="row"><Btn variant="primary" onClick={() => { setI(i + 1); setScelta(null); }}>Prossima carta ›</Btn></div>}
+    </div>
+  );
+}
+
+function App() {
+  const [k, setK] = useState("dato");
+  return (
+    <Pagina titolo="Allenatore: riconosci al volo" indietro="../index.html">
+      <p className="muted">Quattro sfide. Per ogni carta scegli la risposta: subito dopo vedi il perché. Le carte si mescolano ogni volta.</p>
+      <div className="row">{Object.keys(SFIDE).map(x => <Btn key={x} small attivo={k === x} onClick={() => setK(x)}>{SFIDE[x].nome}</Btn>)}</div>
+      <Sfida key={k} s={SFIDE[k]} />
+    </Pagina>
+  );
+}
+UI.render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Basi di dati</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="../assets/deck.js"></script>
+<style>html, body, #root { height: auto; }</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const { Btn, Quiz, Pagina } = UI;
+
+const Q = {
+  "1 · Dati in azienda": [
+    { q: "Che cos'è il know-how di un'azienda?", o: ["Il suo fatturato", "L'insieme delle conoscenze e competenze accumulate negli anni", "Il numero di dipendenti", "Il sito internet"], a: 1, w: "È tutto quello che l'azienda sa fare: ricette, procedure, fornitori, esperienza." },
+    { q: "A cosa serve, alla fine, gestire le informazioni in azienda?", o: ["A occupare spazio sui dischi", "A prendere le decisioni più vantaggiose", "A sostituire i dipendenti", "A fare pubblicità"], a: 1, w: "È lo scopo dichiarato dal libro." },
+    { q: "Quale di questi è un'informazione?", o: ["1,50", "Pane", "25/09/2026", "Il 25 settembre hai speso 1,50 € per il pane"], a: 3, w: "I tre dati diventano informazione solo collegati e messi in contesto." },
+    { q: "Le vendite dei concorrenti sono dati che vengono...", o: ["Dall'ambiente interno", "Dall'ambiente esterno", "Dal sistema informatico", "Dal buffer"], a: 1, w: "Descrivono fenomeni fuori dall'azienda." },
+    { q: "Perché i dati sono un patrimonio da proteggere?", o: ["Perché costano tanto", "Perché sono più stabili dei programmi che li usano", "Perché sono segreti", "Perché occupano poca memoria"], a: 1, w: "La struttura dei dati dura decenni, i programmi cambiano spesso." },
+    { q: "Le decisioni tattiche riguardano...", o: ["Gli obiettivi globali a lungo termine", "La programmazione delle risorse e il controllo degli obiettivi", "Il lavoro di tutti i giorni", "Solo la contabilità"], a: 1, w: "Le prendono i quadri intermedi, a medio termine." },
+    { q: "Il personale esecutivo usa informazioni...", o: ["Globali e sintetiche", "Analitiche e precise", "Solo esterne", "Nessuna"], a: 1, w: "Chi fa il lavoro ha bisogno del dettaglio." },
+    { q: "Nella piramide di Anthony, salendo verso il vertice...", o: ["Aumenta il dettaglio", "Aumenta la sintesi e diminuisce il dettaglio", "Le informazioni restano uguali", "Diminuisce la sintesi"], a: 1, w: "Il manager nazionale vede solo i totali regionali." },
+    { q: "La circolare che la scuola manda a tutti per email è un esempio di...", o: ["Push", "Pull"], a: 0, w: "L'informazione viene inviata a chi ne ha bisogno." },
+    { q: "Nell'analogia dell'oratore, dare il link per scaricare i documenti è...", o: ["Push", "Pull"], a: 1, w: "L'utente va a prenderli quando gli servono." },
+  ],
+  "2 · Sistema informativo e ICT": [
+    { q: "Il sistema informativo aziendale è formato da...", o: ["Solo computer e programmi", "Risorse umane, strumenti e procedure coordinati", "Solo i dirigenti", "Solo i dati contabili"], a: 1, w: "Persone + strumenti + procedure." },
+    { q: "Chi sono gli stakeholder?", o: ["Solo i proprietari", "Tutti i soggetti interni ed esterni interessati alla vita dell'impresa", "I programmatori", "I concorrenti"], a: 1, w: "Finanziatori, fornitori, clienti, dipendenti, Stato…" },
+    { q: "Il sistema informatico è...", o: ["Più grande del sistema informativo", "La parte automatizzata del sistema informativo", "Un sinonimo di sistema organizzativo", "Un tipo di file"], a: 1, w: "Hardware e software che automatizzano il sistema informativo." },
+    { q: "Il sistema informativo contabile produce informazioni...", o: ["Qualitative sul mercato", "Quantitative contabili", "Solo esterne", "Solo sui dipendenti"], a: 1, w: "Il non contabile produce informazioni qualitative e quantitative su impresa, mercato e ambiente." },
+    { q: "L'EDP serve per...", o: ["Simulare decisioni", "Automatizzare attività strutturate e ripetitive", "Collegare i fornitori", "Fare cruscotti per i dirigenti"], a: 1, w: "Livello operativo: fatture, scontrini, buste paga." },
+    { q: "Quali sistemi fanno parte del MIS?", o: ["EDP e DSS", "ERP e data warehouse", "Intranet ed extranet", "File e buffer"], a: 1, w: "Il MIS lavora con dati aggregati e sintetici." },
+    { q: "Un unico software che integra tutte le operazioni gestionali è...", o: ["Un ERP", "Un EIS", "Un firewall", "Un file binario"], a: 0, w: "Enterprise Resource Planning." },
+    { q: "Il DSS confronta alternative usando...", o: ["Solo l'intuito", "Modelli e dati storici del data warehouse", "Il buffer", "La intranet"], a: 1, w: "Modello + dati → simulazione → alternativa A o B." },
+    { q: "Cosa distingue un'extranet da un'intranet?", o: ["Usa protocolli diversi", "L'accesso è dato anche ad attori esterni abilitati", "Non ha firewall", "È aperta a chiunque"], a: 1, w: "La tecnologia è la stessa." },
+    { q: "Il firewall serve a...", o: ["Raffreddare i server", "Far entrare solo le persone abilitate", "Salvare i file", "Creare grafici"], a: 1, w: "È il buttafuori della rete aziendale." },
+  ],
+  "3 · File": [
+    { q: "Dove vengono conservati i file?", o: ["Nella CPU", "Nella memoria di massa", "Nel buffer", "Nella cache"], a: 1, w: "Disco, SSD, chiavetta: non si svuotano spegnendo." },
+    { q: "Un file di testo è...", o: ["Una sequenza di caratteri ASCII organizzata per righe", "Un insieme di record binari", "Un'immagine", "Un database"], a: 0, w: "Si apre con un editor di testo." },
+    { q: "Che differenza c'è tra file binario e file strutturato?", o: ["Nessuna", "Il binario non ha struttura, lo strutturato è diviso in record e campi", "Lo strutturato è di testo", "Il binario è più piccolo"], a: 1, w: "Il file strutturato ha record tutti con gli stessi campi." },
+    { q: "In una rubrica, ogni contatto è...", o: ["Un campo", "Un record", "Un blocco fisico", "Una chiave"], a: 1, w: "Una riga = un record." },
+    { q: "Chi trasporta i dati dalla memoria di massa alla memoria centrale?", o: ["Il programmatore a mano", "Il sistema operativo (file system)", "Il DBMS sempre", "La stampante"], a: 1, w: "Con le funzioni read e write." },
+    { q: "Il record logico è...", o: ["Quello che viaggia in un'operazione di I/O", "Come il programmatore vede diviso il file", "Il buffer", "La chiave"], a: 1, w: "La sua lunghezza è la somma dei campi." },
+    { q: "Il record fisico dipende...", o: ["Dal programmatore", "Dall'hardware della macchina", "Dal nome del file", "Dal numero di campi"], a: 1, w: "Ha lunghezza prefissata." },
+    { q: "Quando la read va sul disco?", o: ["Sempre", "Solo se il record logico non è già nel buffer", "Solo quando il buffer è pieno", "Mai"], a: 1, w: "«Buffer pieno» è la regola della write." },
+    { q: "Quando la write scrive davvero sul disco?", o: ["A ogni record", "Solo quando il buffer è pieno", "Solo alla fine del programma", "Mai"], a: 1, w: "Altrimenti copia solo dall'area di lavoro al buffer." },
+    { q: "Con l'accesso diretto si arriva al record tramite...", o: ["Lo scorrimento di tutti i record", "Il valore di un campo chiave", "Il buffer", "Il nome del file"], a: 1, w: "Come l'indice analitico di un libro." },
+  ],
+  "4 · Database e DBMS": [
+    { q: "Un database è...", o: ["Un singolo file di testo", "Una collezione di dati strutturati, senza ridondanze inutili, indipendenti dai programmi", "Un programma", "Un firewall"], a: 1, w: "È la definizione del libro." },
+    { q: "Il DBMS è...", o: ["L'insieme dei dati", "Il software che memorizza, organizza e gestisce i dati", "Un tipo di file binario", "Il disco"], a: 1, w: "Il bibliotecario." },
+    { q: "Dove si colloca il DBMS?", o: ["Tra l'utente e la tastiera", "Tra i programmi applicativi e i file dei dati", "Dentro la CPU", "Fuori dall'azienda"], a: 1, w: "Programmi ⇄ DBMS ⇄ file system ⇄ dati." },
+    { q: "Che cos'è una ridondanza?", o: ["Un dato sbagliato", "Un dato duplicato o ricavabile da altri", "Un dato cancellato", "Un dato protetto"], a: 1, w: "Esempio: lo stesso indirizzo in tre file." },
+    { q: "Quando si verifica un'inconsistenza?", o: ["Quando un dato viene cancellato", "Quando un'unica informazione è rappresentata da due dati con valori diversi", "Quando un dato è nel buffer", "Quando un dato è ridondante ma uguale"], a: 1, w: "È la risposta b dell'esercizio del libro." },
+    { q: "Perché una ridondanza può essere utile?", o: ["Perché occupa meno memoria", "Perché velocizza richieste frequenti", "Perché evita le inconsistenze", "Non può mai esserlo"], a: 1, w: "Si spende spazio per guadagnare velocità." },
+    { q: "Nella biblioteca, cancellare un autore che ha ancora opere viola...", o: ["La privatezza", "L'integrità dei dati", "La ridondanza", "L'accesso diretto"], a: 1, w: "Il DBMS deve impedirlo." },
+    { q: "Inserire un'opera di un autore non registrato...", o: ["È sempre permesso", "Viola l'integrità e va impedito", "Crea una ridondanza utile", "Riguarda la privatezza"], a: 1, w: "L'opera resterebbe senza autore." },
+    { q: "La privatezza di un database significa che...", o: ["Il database è nascosto", "Ognuno vede e modifica solo i dati per cui è autorizzato", "Nessuno può leggerlo", "I dati sono cifrati sempre"], a: 1, w: "Il medico vede le diagnosi, l'accettazione solo l'anagrafica." },
+    { q: "Con la centralizzazione dei dati, se cambio l'indirizzo di un cliente...", o: ["Devo cambiarlo in ogni file", "Il nuovo indirizzo è subito disponibile a tutti", "Si crea un'inconsistenza", "Il vecchio resta per sicurezza"], a: 1, w: "Il dato è scritto una volta sola." },
+  ],
+  "5 · Modello E/R": [
+    { q: "Che cosa fa un modello?", o: ["Copia tutta la realtà", "Semplifica la realtà tenendo solo gli aspetti utili", "Sostituisce il database", "Crea i dati"], a: 1, w: "È un processo di astrazione." },
+    { q: "Il compito primario del DBA è...", o: ["Comprare i server", "Decidere quale parte della realtà è di interesse", "Scrivere i dati a mano", "Fare il backup"], a: 1, w: "Così il database contiene solo ciò che serve." },
+    { q: "I modelli concettuali servono a...", o: ["Descrivere la realtà in modo naturale per l'essere umano", "Ottimizzare il disco", "Gestire il buffer", "Proteggere la rete"], a: 0, w: "Si usano in fase di progettazione. Esempio: E/R." },
+    { q: "Nello schema E/R l'associazione si disegna con...", o: ["Un rettangolo", "Un rombo", "Un pallino", "Una freccia"], a: 1, w: "E di solito si chiama con un verbo." },
+    { q: "Il signor Rossi di Milano rispetto all'entità Persona è...", o: ["Un attributo", "Un'istanza", "Un'associazione", "Un dominio"], a: 1, w: "Un esemplare concreto: una riga della tabella." },
+    { q: "Il dominio di un attributo è...", o: ["Il suo nome", "L'insieme dei valori che può assumere", "La sua lunghezza", "L'entità a cui appartiene"], a: 1, w: "Esempio: M o F per sesso." },
+    { q: "La data di nascita (giorno, mese, anno) è un attributo...", o: ["Semplice", "Composto", "Multiplo", "Opzionale"], a: 1, w: "Si divide in sottoattributi." },
+    { q: "Nello schema E/R un attributo multiplo si riconosce da...", o: ["Un rombo", "La lettera N sulla linea", "Un doppio rettangolo", "Il colore"], a: 1, w: "Comprende un numero variabile di valori." },
+    { q: "Film «recita» Attore è un'associazione...", o: ["1:1", "1:N", "M:N"], a: 2, w: "Più attori per film, più film per attore." },
+    { q: "Squadra (5,N): cosa vuol dire?", o: ["Al massimo 5 giocatori", "Almeno 5 giocatori, massimo illimitato", "Esattamente 5", "Da 0 a 5"], a: 1, w: "Il primo numero è il minimo, il secondo il massimo." },
+  ],
+};
+Q["Verifica finale"] = [2, 5, 7, 8].map(i => Q["1 · Dati in azienda"][i]).concat(
+  [0, 2, 4, 7, 8].map(i => Q["2 · Sistema informativo e ICT"][i]),
+  [2, 5, 7, 9].map(i => Q["3 · File"][i]),
+  [1, 4, 5, 6, 8].map(i => Q["4 · Database e DBMS"][i]),
+  [1, 4, 6, 8, 9].map(i => Q["5 · Modello E/R"][i]));
+
+function App() {
+  const nomi = Object.keys(Q);
+  const [k, setK] = useState(nomi[0]);
+  return (
+    <Pagina titolo="Quiz" indietro="../index.html">
+      <div className="row">{nomi.map(n => <Btn key={n} small attivo={n === k} onClick={() => setK(n)}>{n}</Btn>)}</div>
+      <Quiz key={k} domande={Q[k]} />
+    </Pagina>
+  );
+}
+UI.render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basi di dati: dai dati in azienda al modello E/R</title>
+<meta name="description" content="Presentazione interattiva di Informatica: dati e informazioni in azienda, sistema informativo, strumenti ICT, file, database e DBMS, modello E/R. Con simulazioni, allenatore e quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  html, body { height: auto; }
+  .hero { padding: 44px 0 20px; display: flex; flex-direction: column; gap: 12px; }
+  .hero .occhiello { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+  .hero h1 { font-family: var(--f-title); font-weight: 900; font-size: clamp(34px, 6vw, 60px); line-height: 1.06; background: linear-gradient(135deg, var(--accent), var(--accent-alt)); -webkit-background-clip: text; background-clip: text; color: transparent; text-wrap: balance; }
+  .hero p { font-size: clamp(17px, 2.1vw, 21px); color: var(--text-dim); max-width: 44rem; }
+  .liv-riga { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sezione { margin-top: 36px; display: flex; flex-direction: column; gap: 14px; }
+  .sezione > h2 { font-family: var(--f-title); font-size: clamp(23px, 3.2vw, 30px); color: var(--accent); }
+  .sezione > p { color: var(--text-muted); font-size: 16px; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+  a.scheda { display: flex; flex-direction: column; gap: 6px; text-decoration: none; background: var(--bg-card); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 12px; padding: 16px 18px; color: var(--text); }
+  a.scheda:hover { background: var(--bg-light); border-color: var(--info); }
+  a.scheda .num { font-family: var(--f-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+  a.scheda h3 { font-size: 20px; line-height: 1.25; }
+  a.scheda p { font-size: 15.5px; color: var(--text-dim); line-height: 1.45; }
+  a.scheda .vai { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 600; color: var(--info); }
+  a.scheda.v { border-top-color: var(--verde); } a.scheda.a { border-top-color: var(--arancio); } a.scheda.z { border-top-color: var(--azzurro); } a.scheda.p { border-top-color: var(--viola); }
+  .tasti { font-size: 15px; color: var(--text-muted); }
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="contenitore">
+  <header class="hero">
+    <div class="occhiello">Informatica · Unità 1 e 2 · Le basi di dati</div>
+    <h1>Basi di dati: dai dati in azienda al modello E/R</h1>
+    <p>Tutto l'argomento in cinque moduli, spiegato con un esempio solo: la pizzeria di Mario che diventa una catena. Perché un'azienda raccoglie dati, chi li usa e con quali strumenti, come si salvano nei file, perché si passa ai database e come si progetta un database con lo schema E/R.</p>
+    <div class="liv-riga"><span class="chip chip-arancio">strategico · dirigenti</span><span class="chip chip-azzurro">tattico · quadri</span><span class="chip chip-verde">operativo · esecutivi</span><span class="chip chip-viola">database</span></div>
+  </header>
+
+  <section class="sezione">
+    <h2>Moduli</h2>
+    <div class="griglia">
+      <a class="scheda a" href="modulo-1-dati-in-azienda/slide.html"><span class="num">Modulo 1</span><h3>I dati in azienda</h3><p>Know-how, dato e informazione, decisioni strategiche, tattiche e operative, piramide di Anthony, push e pull.</p><span class="vai">Apri le slide ›</span></a>
+      <a class="scheda z" href="modulo-2-sistema-informativo/slide.html"><span class="num">Modulo 2</span><h3>Sistema informativo e ICT</h3><p>Sistema informativo e informatico, stakeholder, EDP, MIS, EIS, DSS, ERP, data warehouse, intranet ed extranet.</p><span class="vai">Apri le slide ›</span></a>
+      <a class="scheda v" href="modulo-3-file/slide.html"><span class="num">Modulo 3</span><h3>Memorizzare i dati: i file</h3><p>Tipi di file, record e campi, read e write, record logico e fisico, buffer, accesso sequenziale e diretto.</p><span class="vai">Apri le slide ›</span></a>
+      <a class="scheda p" href="modulo-4-database/slide.html"><span class="num">Modulo 4</span><h3>Database e DBMS</h3><p>Perché i file separati non bastano, ridondanza, inconsistenza, integrità e privatezza.</p><span class="vai">Apri le slide ›</span></a>
+      <a class="scheda a" href="modulo-5-modello-er/slide.html"><span class="num">Modulo 5</span><h3>Progettare: il modello E/R</h3><p>Modelli, entità e istanze, attributi, associazioni 1:1, 1:N, M:N e cardinalità.</p><span class="vai">Apri le slide ›</span></a>
+    </div>
+    <p class="tasti">Nelle slide: frecce o spazio per avanzare · Home/End · <strong>N</strong> appunti · <strong>I</strong> elenco · <strong>F</strong> schermo intero. Le simulazioni avanzano un passo alla volta.</p>
+  </section>
+
+  <section class="sezione">
+    <h2>Per allenarsi</h2>
+    <div class="griglia">
+      <a class="scheda" href="allenamento/allenatore.html"><span class="num">Allenatore</span><h3>Riconosci al volo</h3><p>Quattro sfide a carte: dato o informazione, chi decide, quale strumento ICT, che tipo di associazione.</p><span class="vai">Apri ›</span></a>
+      <a class="scheda" href="allenamento/verifica-e-applica.html"><span class="num">Stampabile</span><h3>Verifica e applica</h3><p>Tutte le domande del libro con una traccia di risposta da nascondere e scoprire.</p><span class="vai">Apri ›</span></a>
+      <a class="scheda" href="quiz/quiz.html"><span class="num">Autovalutazione</span><h3>Quiz</h3><p>Domande per ogni modulo e una verifica finale.</p><span class="vai">Apri ›</span></a>
+      <a class="scheda" href="dispensa/riassunto.html"><span class="num">Da leggere</span><h3>Dispensa</h3><p>Tutto l'argomento in una pagina, con parole semplici e gli esempi della pizzeria.</p><span class="vai">Apri ›</span></a>
+    </div>
+  </section>
+
+  <footer>
+    Contenuti basati sul libro di testo di Informatica (Unità 1 «Le basi di dati», Unità 2 «Progettare una base di dati») e sugli appunti in classe. Stessa struttura del progetto VLAN: pagine HTML autonome senza build, con React da CDN.
+  </footer>
+</div>
+</body>
+</html>

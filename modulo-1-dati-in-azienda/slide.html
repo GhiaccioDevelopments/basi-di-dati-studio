@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modulo 1 — I dati in azienda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="../assets/deck.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const { Box, Chip, Grid, Card, Btn, Table, Quiz } = UI;
+
+/* Dato o informazione: si tocca una carta e si scopre la risposta. */
+const CARTE = [
+  { t: "320", info: false, w: "Un numero da solo. 320 cosa? Quando? Dove?" },
+  { t: "Margherita", info: false, w: "Una parola senza contesto: è un dato." },
+  { t: "A dicembre la pizzeria di Roma ha venduto 320 margherite, 80 in meno di novembre", info: true, w: "Dati collegati e messi in contesto: ti fa capire che le vendite calano." },
+  { t: "25/09/2026", info: false, w: "Una data da sola non dice cosa è successo." },
+  { t: "Il 25 settembre hai speso 1,50 € per il pane", info: true, w: "È l'esempio dei tuoi appunti: tre dati (1,50 · pane · 25/09) diventano un'informazione." },
+  { t: "Il concorrente ha venduto più di noi a Natale: l'anno scorso eravamo primi", info: true, w: "Confronto tra dati interni ed esterni: porta a una decisione." },
+];
+function DatoInfo() {
+  const [r, setR] = useState({});
+  return (
+    <div className="stack">
+      <p className="muted small">Per ogni carta scegli: dato o informazione?</p>
+      <Grid cols={2}>
+        {CARTE.map((c, i) => {
+          const fatto = r[i] !== undefined, ok = fatto && r[i] === c.info;
+          return (
+            <div key={i} className="card">
+              <div className="frase" style={{ fontFamily: "var(--f-title)", fontSize: "1.05em" }}>{c.t}</div>
+              {!fatto ? (
+                <div className="row">
+                  <Btn small onClick={() => setR({ ...r, [i]: false })}>Dato</Btn>
+                  <Btn small onClick={() => setR({ ...r, [i]: true })}>Informazione</Btn>
+                </div>
+              ) : (
+                <div className="small"><span className={ok ? "t-success esito" : "t-danger esito"}>{ok ? "Giusto: " : "No: "}{c.info ? "informazione." : "dato."}</span> {c.w}</div>
+              )}
+            </div>
+          );
+        })}
+      </Grid>
+    </div>
+  );
+}
+
+/* Piramide di Anthony cliccabile. */
+const LIV = [
+  { k: "s", cls: "l1 arancio", nome: "Strategico", chi: "Dirigenti · Mario", es: "«Apriamo una pizzeria a Milano?»", tempo: "Lungo termine (anni)", info: "Poche informazioni, globali e riassunte: totale vendite per regione, andamento rispetto ai concorrenti.", vede: "Vendite Nord: 120.000 € · Sud: 80.000 €" },
+  { k: "t", cls: "l2 azzurro", nome: "Tattico", chi: "Quadri intermedi · responsabili di zona", es: "«Quanti pizzaioli servono a Natale?» «Facciamo lo sconto del martedì?»", tempo: "Medio termine (mesi)", info: "Informazioni a livello intermedio: totali per pizzeria, per prodotto, per mese.", vede: "Pizzeria Roma centro, dicembre: 4.100 pizze" },
+  { k: "o", cls: "l3 verde", nome: "Operativo", chi: "Personale esecutivo · pizzaioli, camerieri", es: "«Questa diavola va al tavolo 4.» «Ordino altra mozzarella.»", tempo: "Breve termine (oggi)", info: "Tante informazioni, analitiche e precise: ogni scontrino, ogni ordine.", vede: "Scontrino n. 812, tavolo 4: 1 diavola, 2 birre, 19,50 €" },
+];
+function Piramide() {
+  const [sel, setSel] = useState("t");
+  const l = LIV.find(x => x.k === sel);
+  return (
+    <Grid cols={2}>
+      <div className="stack">
+        <div className="piramide">
+          {LIV.map(x => (
+            <button key={x.k} type="button" className={"liv " + x.cls + (sel === x.k ? " on" : "")} onClick={() => setSel(x.k)}>
+              <b>{x.nome}</b><span>{x.chi}</span>
+            </button>
+          ))}
+        </div>
+        <p className="small muted">Tocca un livello della piramide.</p>
+      </div>
+      <div className="stack">
+        <Box type="tip" title={"Livello " + l.nome.toLowerCase()}>
+          <div><b>Chi:</b> {l.chi}</div>
+          <div><b>Esempio di decisione:</b> {l.es}</div>
+          <div><b>Orizzonte:</b> {l.tempo}</div>
+        </Box>
+        <Box type="info" title="Che informazioni gli servono">{l.info}</Box>
+        <div className="small"><span className="muted">Cosa vede sullo schermo: </span><code>{l.vede}</code></div>
+      </div>
+    </Grid>
+  );
+}
+
+/* Push e pull. */
+function PushPull() {
+  const [m, setM] = useState("push");
+  const [chiesto, setChiesto] = useState(false);
+  const push = m === "push";
+  return (
+    <div className="stack">
+      <div className="row">
+        <Btn small attivo={push} onClick={() => { setM("push"); setChiesto(false); }}>Push</Btn>
+        <Btn small attivo={!push} onClick={() => { setM("pull"); setChiesto(false); }}>Pull</Btn>
+      </div>
+      {push ? (
+        <div className="flusso">
+          <div className="fb on">Nuovo listino prezzi<small>appena pronto</small></div><span className="fr">→</span>
+          <div className="fb on">Smistamento</div><span className="fr">→</span>
+          <div className="stack">
+            <div className="fb on">📩 Pizzeria Roma</div>
+            <div className="fb on">📩 Pizzeria Napoli</div>
+            <div className="fb on">📩 Pizzeria Torino</div>
+          </div>
+        </div>
+      ) : (
+        <div className="flusso">
+          <div className="fb on">Nuovo listino prezzi</div><span className="fr">→</span>
+          <div className="fb on">🗄️ Archivio<small>sul sito interno</small></div>
+          <span className="fr">{chiesto ? "→" : "·"}</span>
+          <div className={"fb" + (chiesto ? " on" : "")}>Pizzeria Roma<small>{chiesto ? "l'ha letto adesso" : "non l'ha ancora aperto"}</small></div>
+          {!chiesto && <Btn small variant="primary" onClick={() => setChiesto(true)}>Roma fa la richiesta</Btn>}
+        </div>
+      )}
+      <Box type={push ? "success" : "info"} title={push ? "Push: te la mandano" : "Pull: vai tu a prenderla"}>
+        {push ? "L'informazione appena è disponibile viene inviata a chi ne ha bisogno. Come una notifica sul telefono o la circolare consegnata a mano."
+              : "L'informazione resta in un posto prefissato e l'utente ci accede quando gli serve, con una richiesta. Come il registro elettronico o un link da cui scaricare."}
+      </Box>
+    </div>
+  );
+}
+
+const slides = [
+  { copertina: true, titolo: "I dati in azienda", contenuto: () => <span>Perché un'azienda raccoglie dati, che differenza c'è tra un dato e un'informazione, chi prende le decisioni e come le informazioni arrivano alle persone giuste.</span>,
+    note: "Libro: Unità 1, Lezione 1, paragrafi 1.1 e 1.2. Esempio che useremo in tutti i moduli: la pizzeria di Mario." },
+
+  { sezione: "Il problema", titolo: "La pizzeria di Mario", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Mario apre una pizzeria. Si ricorda tutto a memoria: clienti fissi, fornitori, incassi.</p>
+        <p className="lead">Dieci anni dopo ha <strong>dieci pizzerie</strong> in tutta Italia. Non può più ricordarsi niente: deve <strong>raccogliere, organizzare e ritrovare</strong> le informazioni.</p>
+      </div>
+      <Box type="tip" title="Il filo di tutto il percorso">Ogni concetto del libro lo vediamo applicato alla catena di Mario. Se capisci cosa serve a lui, la definizione la ricostruisci da solo.</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Il problema", titolo: "Il know-how vale quanto i forni", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Un tempo il valore di un'azienda erano attrezzature e fatturato. Oggi conta anche il <strong>know-how</strong>: tutto quello che l'azienda <em>sa fare</em>.</p>
+        <ul>
+          <li>La ricetta dell'impasto, i fornitori migliori, come si organizza il sabato sera.</li>
+          <li>È fatto di cose diversissime: numeri, disegni, immagini, tabelle, norme, procedure.</li>
+          <li>Per questo non è facile da <strong>organizzare, archiviare e rendere disponibile</strong>.</li>
+        </ul>
+      </div>
+      <Box type="info" title="Perché i computer">La gestione automatica delle informazioni con gli elaboratori rende tutto più efficiente e veloce da ritrovare. Prima servivano solo per lavori ripetitivi (stipendi, contabilità), poi con PC e reti sono entrati ovunque, infine Internet ha portato e-business ed e-commerce.</Box>
+    </Grid>),
+    note: "Il libro: mantenere e preservare il know-how è un fattore chiave di successo." },
+
+  { sezione: "Il problema", titolo: "A cosa serve tutto questo?", senzaTitolo: false, contenuto: () => (
+    <div className="stack-lg">
+      <p className="lead" style={{ fontSize: "1.5em" }}>A <strong>prendere decisioni migliori</strong>.</p>
+      <p className="lead">Decisioni diverse hanno bisogno di informazioni diverse. Il direttore e il cameriere non guardano gli stessi numeri.</p>
+      <Box type="tip" title="Tieni a mente questa frase">Lo scopo della gestione delle informazioni è permettere a chi lavora in azienda di prendere le decisioni più vantaggiose per l'azienda.</Box>
+    </div>),
+    note: "" },
+
+  { sezione: "Dato e informazione", titolo: "Dato o informazione?", contenuto: () => (
+    <Grid cols={2}>
+      <Card tone="azzurro" title="Dato">
+        <p>Un pezzo <strong>grezzo</strong>, raccolto osservando o misurando. Da solo non dice niente.</p>
+        <p className="small muted">Esempio: la quantità di pizze vendute in un mese.</p>
+      </Card>
+      <Card tone="arancio" title="Informazione">
+        <p>Dati <strong>interpretati, collegati e messi in contesto</strong>, che ti permettono di prendere una decisione.</p>
+        <p className="small muted">Esempio: «vendiamo meno del concorrente, prima eravamo primi».</p>
+      </Card>
+      <Box type="tip" title="Come gli ingredienti e la pizza">I dati sono gli ingredienti, l'informazione è la pizza. Servono gli ingredienti, ma quello che usi è la pizza.</Box>
+      <Box type="info" title="Frase del libro">I dati non sono informazioni, ma permettono di <em>creare</em> informazioni.</Box>
+    </Grid>),
+    note: "Esempio dai tuoi appunti: Dati: 1,50 · Pane · 25/09/2026. Info: il 25 settembre hai speso 1,50 € per il pane." },
+
+  { sezione: "Dato e informazione", titolo: "Prova tu", contenuto: () => <DatoInfo />,
+    note: "Trucco: se ti fa capire qualcosa o decidere qualcosa, è un'informazione." },
+
+  { sezione: "Dato e informazione", titolo: "Da dove vengono i dati e perché sono preziosi", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <Card tone="verde" title="Ambiente interno">Fenomeni dell'azienda stessa: le vendite di Mario, gli ordini, le ore dei dipendenti.</Card>
+        <Card tone="viola" title="Ambiente esterno">Fenomeni fuori dall'azienda: le vendite dei concorrenti, il turismo nella città, il prezzo della farina.</Card>
+      </div>
+      <div className="stack">
+        <Box type="info" title="I dati durano più dei programmi">I dati di una banca (nome, indirizzo, movimenti, saldo) hanno la stessa struttura da decenni. I programmi che li usano cambiano spesso. Per questo i dati sono un <strong>patrimonio</strong> da sfruttare e proteggere.</Box>
+        <Box type="success" title="Esempio del libro">I manager confrontano le vendite di dicembre degli ultimi due anni con quelle dei concorrenti Y e Z. Scoprono di essere scesi dal primo al secondo posto: decidono di puntare su prodotti più innovativi.</Box>
+      </div>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Chi decide", titolo: "Tre tipi di decisioni: la piramide di Anthony", contenuto: () => <Piramide />,
+    note: "In basso chi esegue, in cima chi decide. Il libro la chiama anche piramide di Anthony." },
+
+  { sezione: "Chi decide", titolo: "Le informazioni salgono, le decisioni scendono", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <Card tone="verde" title="↑ Le informazioni salgono e si riassumono">
+          <p>Il cameriere vede ogni scontrino. Il responsabile di zona vede il totale per pizzeria. Mario vede solo il totale per regione.</p>
+          <p className="small muted">Più si sale: + sintesi, − dettaglio.</p>
+        </Card>
+        <Card tone="arancio" title="↓ Le decisioni scendono e si dettagliano">
+          <p>Mario: «spingiamo le vendite al Sud». Responsabile: «sconto del martedì nelle pizzerie di Napoli». Cameriere: applica lo sconto sullo scontrino.</p>
+          <p className="small muted">Più si scende: + dettaglio, − sintesi.</p>
+        </Card>
+      </div>
+      <Table head={["Decisioni", "Chi", "Orizzonte", "Dati"]} rows={[
+        [<Chip color="arancio">Strategiche</Chip>, "Direzione strategica e staff", "Lungo", "Globali e sintetici"],
+        [<Chip color="azzurro">Tattiche</Chip>, "Direzioni funzionali e operative", "Medio", "Sintetici"],
+        [<Chip color="verde">Operative</Chip>, "Personale esecutivo", "Breve", "Analitici e precisi"],
+      ]} />
+    </Grid>),
+    note: "È la tabella 1 del libro. Non impararla a memoria: pensa a chi deve decidere e a cosa gli serve guardare." },
+
+  { sezione: "Il flusso", titolo: "Come arrivano le informazioni: push e pull", contenuto: () => <PushPull />,
+    note: "Le regole del flusso: i dati devono arrivare dove servono, senza ritardi, in modo semplice, comprensibile e affidabile. Analogia del libro: l'oratore che distribuisce le fotocopie (push) o dà un link per scaricarle (pull)." },
+
+  { sezione: "Verifica", titolo: "Mini-quiz", contenuto: () => (<Quiz domande={[
+      { q: "«18» da solo è...", o: ["Un dato", "Un'informazione", "Una decisione"], a: 0, w: "Senza contesto non dice niente: è un dato." },
+      { q: "Chi decide se aprire una nuova pizzeria?", o: ["Il cameriere", "Il responsabile di zona", "La direzione strategica"], a: 2, w: "È una decisione strategica, a lungo termine." },
+      { q: "Salendo nella piramide le informazioni diventano...", o: ["Più dettagliate", "Più sintetiche", "Più numerose"], a: 1, w: "Chi sta in alto ha bisogno di una visione d'insieme." },
+      { q: "Il registro elettronico, dove vai tu a vedere i voti, è...", o: ["Push", "Pull"], a: 1, w: "L'informazione sta in un posto e la vai a prendere quando vuoi." },
+    ]} />),
+    note: "Altre domande nel quiz generale." },
+
+  { sezione: "Riepilogo", titolo: "Da ricordare (capendo, non a memoria)", contenuto: () => (
+    <Grid cols={2}>
+      <ul>
+        <li>Un'azienda raccoglie dati per <strong>decidere meglio</strong>.</li>
+        <li><strong>Dato</strong> = grezzo. <strong>Informazione</strong> = dati collegati che fanno capire qualcosa.</li>
+        <li>Tre livelli: <strong>strategico</strong> (dirigenti, anni), <strong>tattico</strong> (quadri, mesi), <strong>operativo</strong> (esecutivi, oggi).</li>
+        <li>Le informazioni <strong>salgono</strong> riassumendosi, le decisioni <strong>scendono</strong> dettagliandosi.</li>
+        <li><strong>Push</strong> = te la mandano. <strong>Pull</strong> = la vai a prendere.</li>
+      </ul>
+      <div className="stack">
+        <Box type="danger" title="Errori tipici">Dire che un numero da solo è un'informazione · invertire il verso: non sono le decisioni a riassumersi salendo · confondere tattico (organizza le risorse) con operativo (fa il lavoro).</Box>
+        <a className="btn primary" href="../modulo-2-sistema-informativo/slide.html">Modulo 2: sistema informativo e ICT ›</a>
+      </div>
+    </Grid>),
+    note: "" },
+];
+Deck.mount(slides, { modulo: 1, nome: "I dati in azienda" });
+</script>
+</body>
+</html>

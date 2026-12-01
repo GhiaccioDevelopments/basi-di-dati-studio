@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modulo 4 — Database e DBMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="../assets/deck.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const { Box, Chip, Grid, Card, Btn, Table, Quiz } = UI;
+
+/* File separati contro database unico: si cambia l'indirizzo del signor Rossi. */
+const VECCHIO = "via Roma 10", NUOVO = "corso Francia 5";
+function Trasloco() {
+  const [modo, setModo] = useState("file");
+  const [fatto, setFatto] = useState(false);
+  const file = [
+    { n: "File consegne", ind: fatto ? NUOVO : VECCHIO },
+    { n: "File tessera fedeltà", ind: VECCHIO },
+    { n: "File fatture", ind: VECCHIO },
+  ];
+  return (
+    <div className="stack">
+      <div className="row">
+        <Btn small attivo={modo === "file"} onClick={() => { setModo("file"); setFatto(false); }}>Con tre file separati</Btn>
+        <Btn small attivo={modo === "db"} onClick={() => { setModo("db"); setFatto(false); }}>Con un database</Btn>
+        <Btn small variant="primary" disabled={fatto} onClick={() => setFatto(true)}>Rossi trasloca: aggiorna l'indirizzo</Btn>
+      </div>
+      {modo === "file" ? (
+        <Grid cols={3}>
+          {file.map((f, i) => (
+            <Card key={i} title={f.n}><div className="mono small">Rossi Mario</div><div className={"mono small" + (fatto && f.ind === VECCHIO ? " t-danger" : fatto ? " t-success" : "")}>{f.ind}</div></Card>
+          ))}
+        </Grid>
+      ) : (
+        <div className="flusso" style={{ justifyContent: "center" }}>
+          <div className="stack"><div className="fb">Consegne</div><div className="fb">Fedeltà</div><div className="fb">Fatture</div></div>
+          <span className="fr">→</span>
+          <div className="fb on">DBMS</div><span className="fr">→</span>
+          <div className="fb on">🗄️ Database<small className="mono">Rossi Mario · {fatto ? NUOVO : VECCHIO}</small></div>
+        </div>
+      )}
+      {fatto && (modo === "file"
+        ? <Box type="danger" title="Inconsistenza!">L'hanno aggiornato solo nel file consegne. Ora Rossi ha due indirizzi diversi: dove mandiamo la fattura? E l'indirizzo era scritto tre volte: questa è la <strong>ridondanza</strong> che ha causato il problema.</Box>
+        : <Box type="success" title="Tutto a posto">L'indirizzo è scritto una volta sola. Si cambia lì e tutti i programmi vedono subito quello nuovo.</Box>)}
+      {!fatto && <p className="small muted">Scegli una delle due situazioni e premi il pulsante.</p>}
+    </div>
+  );
+}
+
+/* Integrità: biblioteca con autori e opere. */
+function Biblioteca() {
+  const [autori, setAutori] = useState(["Calvino", "Manzoni", "Rodari"]);
+  const [opere, setOpere] = useState([["Il barone rampante", "Calvino"], ["I promessi sposi", "Manzoni"]]);
+  const [msg, setMsg] = useState(null);
+  const cancella = a => {
+    if (opere.some(o => o[1] === a)) setMsg({ ok: false, t: "Il DBMS blocca: non puoi cancellare " + a + ", ci sono ancora sue opere. Resterebbero libri senza autore." });
+    else { setAutori(autori.filter(x => x !== a)); setMsg({ ok: true, t: a + " cancellato: non aveva opere, il database resta coerente." }); }
+  };
+  const inserisci = (t, a) => {
+    if (!autori.includes(a)) setMsg({ ok: false, t: "Il DBMS blocca: non puoi inserire «" + t + "» perché l'autore " + a + " non è registrato." });
+    else if (opere.some(o => o[0] === t)) setMsg({ ok: true, t: "«" + t + "» c'è già." });
+    else { setOpere(opere.concat([[t, a]])); setMsg({ ok: true, t: "«" + t + "» inserito: l'autore " + a + " esiste." }); }
+  };
+  return (
+    <Grid cols={2}>
+      <div className="stack">
+        <Table head={["Autori", ""]} rows={autori.map(a => [a, <Btn small onClick={() => cancella(a)}>Cancella</Btn>])} />
+        <Table head={["Opera", "Autore"]} rows={opere} />
+      </div>
+      <div className="stack">
+        <div className="row">
+          <Btn small onClick={() => inserisci("Favole al telefono", "Rodari")}>Inserisci «Favole al telefono» (Rodari)</Btn>
+          <Btn small onClick={() => inserisci("Il nome della rosa", "Eco")}>Inserisci «Il nome della rosa» (Eco)</Btn>
+        </div>
+        {msg ? <Box type={msg.ok ? "success" : "danger"} title={msg.ok ? "Operazione eseguita" : "Integrità protetta"}>{msg.t}</Box>
+             : <Box type="tip" title="Prova">Cancella un autore oppure inserisci un'opera. Il DBMS controlla che il database resti coerente.</Box>}
+      </div>
+    </Grid>
+  );
+}
+
+const slides = [
+  { copertina: true, titolo: "Database e DBMS", contenuto: () => <span>Perché tanti file separati creano problemi, che cos'è un database, che cosa fa il DBMS e quali vantaggi porta: meno ridondanze, niente inconsistenze, integrità e privatezza dei dati.</span>,
+    note: "Libro: Unità 1, Lezione 3, paragrafi 3.2 e 3.3." },
+
+  { sezione: "Il problema", titolo: "Tre programmi, tre file, un cliente", contenuto: () => <Trasloco />,
+    note: "Esempio del libro: l'indirizzo di un cliente memorizzato in due file diversi, modificato in uno solo." },
+
+  { sezione: "Database e DBMS", titolo: "Che cos'è un database", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Un <strong>database</strong> (base di dati) è <strong>un unico posto</strong> con tutti i dati, ordinati, che usano programmi e persone diversi contemporaneamente.</p>
+        <ul>
+          <li><strong>Strutturato</strong>: i dati hanno un ordine preciso.</li>
+          <li><strong>Senza ridondanze inutili</strong>: ogni dato scritto una volta.</li>
+          <li><strong>Indipendente dai programmi</strong>: se cambio il programma delle fatture, i dati restano uguali.</li>
+        </ul>
+      </div>
+      <Box type="info" title="Definizione del libro">Collezione di dati strutturati, progettati per essere usati in applicazioni differenti e da diversi utenti, memorizzati senza ridondanze inutili e organizzati in modo da essere indipendenti dai programmi che li usano.</Box>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Database e DBMS", titolo: "Il DBMS: il bibliotecario", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <div className="flusso">
+          <div className="stack"><div className="fb">Programma 1</div><div className="fb">Programma 2</div><div className="fb">Programma N</div></div>
+          <span className="fr">⇄</span><div className="fb on">DBMS</div><span className="fr">⇄</span>
+          <div className="fb">Sistema operativo<small>file system</small></div><span className="fr">⇄</span>
+          <div className="fb">🗄️ Database</div>
+        </div>
+        <p className="small muted">Prima ogni programma parlava direttamente con i suoi file. Ora tutti parlano solo con il DBMS.</p>
+      </div>
+      <div className="stack">
+        <p className="lead">Il <strong>DBMS</strong> (DataBase Management System) è il <strong>programma</strong> che gestisce il database. Esempi: MySQL, PostgreSQL, Access.</p>
+        <Box type="tip" title="Come in biblioteca">Non entri nel magazzino a prendere i libri: chiedi al bibliotecario. Lui cerca, aggiunge, toglie, sposta, e controlla che tu possa prenderli.</Box>
+        <p>Fa: inserimento, cancellazione, modifica, ricerca, controllo di coerenza.</p>
+      </div>
+    </Grid>),
+    note: "Domanda del libro: differenza tra database e DBMS? Il database sono i dati, il DBMS è il software che li gestisce." },
+
+  { sezione: "Vantaggi", titolo: "1. Meno ridondanze", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead"><strong>Ridondanza</strong> = un dato scritto più volte, oppure salvato anche se si può ricavare da altri dati.</p>
+        <ul>
+          <li>L'indirizzo di Rossi in tre file.</li>
+          <li>Il totale di un ordine, che si può calcolare sommando le pizze.</li>
+        </ul>
+        <p>Con il database i programmi condividono gli stessi dati: niente doppioni.</p>
+      </div>
+      <Box type="success" title="A volte la ridondanza è utile">
+        Salvare «numero di studenti della classe» è ridondante: basta contare i nomi. Ma se la scuola lo chiede mille volte al giorno conviene averlo già pronto. Costa più memoria e più gestione, però le risposte sono più veloci. Si chiama <strong>ridondanza utile</strong>.
+      </Box>
+    </Grid>),
+    note: "Domanda del libro: perché a volte una ridondanza può essere utile? Fai un esempio." },
+
+  { sezione: "Vantaggi", titolo: "2. Niente inconsistenze", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead"><strong>Inconsistenza</strong> = due dati che rappresentano <strong>la stessa informazione</strong> hanno <strong>valori diversi</strong>.</p>
+        <p>È la conseguenza della ridondanza: se un dato è scritto due volte, prima o poi qualcuno ne aggiorna uno solo.</p>
+      </div>
+      <div className="stack">
+        <Box type="info" title="Con il database">I dati sono centralizzati: cambiare un valore lo rende subito disponibile a tutti. Non possono esistere dati uguali con valori diversi.</Box>
+        <Box type="tip" title="Esercizio 4 del libro">Quando si verifica un'inconsistenza? Risposta <b>b</b>: quando un'unica informazione è rappresentata da due dati con valori diversi.</Box>
+      </div>
+    </Grid>),
+    note: "" },
+
+  { sezione: "Vantaggi", titolo: "3. Integrità dei dati", contenuto: () => <Biblioteca />,
+    note: "Il DBMS controlla che inserimenti e cancellazioni non rendano incongruente il database, e protegge i dati da modifiche non corrette o non autorizzate. Esempio del libro: la biblioteca con il file autori e il file opere." },
+
+  { sezione: "Vantaggi", titolo: "4. Privatezza", contenuto: () => (
+    <Grid cols={2}>
+      <div className="stack">
+        <p className="lead">Ognuno deve poter vedere e cambiare <strong>solo i dati che gli spettano</strong>.</p>
+        <Table head={["Chi", "Cosa vede nel database dell'ospedale"]} rows={[
+          ["Medico", "Diagnosi e terapie dei suoi pazienti"],
+          ["Accettazione", "Solo nome, indirizzo, telefono"],
+          ["Paziente", "Solo i propri dati"],
+          ["Estraneo", <span className="t-danger">Niente</span>],
+        ]} />
+      </div>
+      <Box type="tip" title="Nella pizzeria">Il cameriere vede gli ordini, non gli stipendi dei colleghi. Mario vede tutto.</Box>
+    </Grid>),
+    note: "Domanda del libro: cosa si intende per privatezza di una base di dati? Fai un esempio." },
+
+  { sezione: "Verifica", titolo: "Mini-quiz", contenuto: () => (<Quiz domande={[
+      { q: "Il DBMS è...", o: ["L'insieme dei dati", "Il software che gestisce i dati", "Un file di testo"], a: 1, w: "Il database sono i dati, il DBMS è il bibliotecario." },
+      { q: "Rossi ha due indirizzi diversi in due file. È...", o: ["Una ridondanza utile", "Un'inconsistenza", "Integrità"], a: 1, w: "Stessa informazione, valori diversi." },
+      { q: "Salvare il numero di studenti per velocizzare le richieste è...", o: ["Una ridondanza utile", "Un'inconsistenza", "Un errore sempre da evitare"], a: 0, w: "Si spende memoria per guadagnare velocità." },
+      { q: "Il DBMS impedisce di inserire un'opera di un autore non registrato. È...", o: ["Privatezza", "Integrità", "Ridondanza"], a: 1, w: "Protegge la coerenza del database." },
+    ]} />),
+    note: "" },
+
+  { sezione: "Riepilogo", titolo: "Da ricordare (capendo, non a memoria)", contenuto: () => (
+    <Grid cols={2}>
+      <ul>
+        <li>File separati → <strong>ridondanze</strong> → prima o poi <strong>inconsistenze</strong>.</li>
+        <li><strong>Database</strong> = dati in un unico posto, senza doppioni, indipendenti dai programmi.</li>
+        <li><strong>DBMS</strong> = il software (il bibliotecario) tra i programmi e i file.</li>
+        <li>Vantaggi: meno ridondanze, niente inconsistenze, <strong>integrità</strong>, <strong>privatezza</strong>.</li>
+        <li>Una ridondanza può essere <strong>utile</strong> se rende più veloci richieste frequenti.</li>
+      </ul>
+      <div className="stack">
+        <Box type="danger" title="Errori tipici">Dire che database e DBMS sono la stessa cosa · confondere ridondanza (dato ripetuto) con inconsistenza (valori diversi) · dire che ogni ridondanza è un errore.</Box>
+        <a className="btn primary" href="../modulo-5-modello-er/slide.html">Modulo 5: il modello E/R ›</a>
+      </div>
+    </Grid>),
+    note: "" },
+];
+Deck.mount(slides, { modulo: 4, nome: "Database e DBMS" });
+</script>
+</body>
+</html>
